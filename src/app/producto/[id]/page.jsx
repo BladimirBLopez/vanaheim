@@ -4,6 +4,7 @@ import { precio, fotos, pantalla, waLink, specsLista } from "@/lib/format";
 import Cabecera from "@/components/Cabecera";
 import Tarjeta from "@/components/Tarjeta";
 import { BotonComparar, BarraComparar } from "@/components/Comparar";
+import { BotonCarrito } from "@/components/Carrito";
 
 export const dynamic = "force-dynamic";
 
@@ -70,6 +71,7 @@ export default async function Ficha({ params }) {
             Ver video
           </a>
         )}
+        <BotonCarrito id={p.id} agotado={agotado} />
         <BotonComparar id={p.id} />
       </div>
       {acc.length > 0 && (

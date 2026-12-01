@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BotonComparar } from "./Comparar";
+import { BotonCarrito } from "./Carrito";
 import { precio, fotos, pantalla } from "@/lib/format";
 
 export default function Tarjeta({ p }) {
@@ -25,7 +26,8 @@ export default function Tarjeta({ p }) {
           {agotado && <p className="text-xs text-red-400">Agotado</p>}
         </div>
       </Link>
-      <div className="p-3 pt-0 mt-auto">
+      <div className="p-3 pt-0 mt-auto space-y-2">
+        <BotonCarrito id={p.id} agotado={agotado} />
         <BotonComparar id={p.id} />
       </div>
     </div>
