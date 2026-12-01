@@ -19,9 +19,9 @@ export async function listarProductos(f = {}) {
   };
   if (f.categoria) add("category = ?", f.categoria);
   if (f.marca) add("brand = ?", f.marca);
-  if (f.ram) add("ram::text = ?", f.ram);
+  if (f.ram && !isNaN(f.ram)) add("ram = ?", Number(f.ram));
   if (f.cpu) add("cpu ILIKE ?", `%${f.cpu}%`);
-  if (f.pulgadas) add("inches::text = ?", f.pulgadas);
+  if (f.pulgadas && !isNaN(f.pulgadas)) add("inches = ?", Number(f.pulgadas));
   if (f.min && !isNaN(f.min)) add("price::numeric >= ?", Number(f.min));
   if (f.max && !isNaN(f.max)) add("price::numeric <= ?", Number(f.max));
   if (f.q) add("(name ILIKE ? OR brand ILIKE ?)", `%${f.q}%`);
@@ -42,12 +42,12 @@ export const productosPorIds = (ids) =>
 export async function opcionesFiltros() {
   const [m, r, i, x] = await Promise.all([
     sql`SELECT DISTINCT brand AS v FROM products WHERE brand IS NOT NULL ORDER BY 1`,
-    sql`SELECT DISTINCT ram::text AS v FROM products WHERE ram IS NOT NULL ORDER BY 1`,
-    sql`SELECT DISTINCT inches::text AS v FROM products WHERE inches IS NOT NULL ORDER BY 1`,
-    sql`SELECT MIN(price::numeric) AS min, MAX(price::numeric) AS max FROM products`,
+    sql`SELECT DISTINCT ram AS v FROM products WHERE ram IS NOT NULL ORDER BY ram`,
+    sql`SELECT DISTINCT inches AS v FROM products WHERE inches IS NOT NULL ORDER BY inches`,
+    sql`SELECT MIN(price) AS min, MAX(price) AS max FROM products`,
   ]);
   const lim = (a) => a.map((o) => o.v).filter((v) => v !== "");
-  return { marcas: lim(m), rams: lim(r), pulgadas: lim(i), min: x[0]?.min, max: x[0]?.max };
+  return { marcas: lim(m), rams: lim(r), pulgadas: lim(i).map(Number), min: x[0]?.min, max: x[0]?.max };
 }
 
 export const ofertas = (n = 8) => sql`
