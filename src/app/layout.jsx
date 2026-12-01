@@ -1,0 +1,19 @@
+import "./globals.css";
+
+export const metadata = {
+  title: "Vanaheim Tech | Portátiles, monitores y accesorios en Bolivia",
+  description: "Compra portátiles, monitores y accesorios con garantía. Cotiza por mayor y cierra tu compra por WhatsApp.",
+  openGraph: {
+    title: "Vanaheim Tech",
+    description: "Portátiles, monitores y accesorios con garantía. Atención por WhatsApp.",
+    type: "website",
+  },
+};
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="es">
+      <body>{children}</body>
+    </html>
+  );
+}
