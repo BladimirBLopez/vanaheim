@@ -1,4 +1,7 @@
 import "./globals.css";
+import Pie from "@/components/Pie";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Vanaheim Tech | Portátiles, monitores y accesorios en Bolivia",
@@ -13,7 +16,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="es">
-      <body>{children}</body>
+      <body>{children}<Pie /></body>
     </html>
   );
 }

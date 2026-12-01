@@ -6,8 +6,8 @@ export const fotos = (img) =>
     .map((s) => String(s).trim())
     .filter(Boolean);
 export const pantalla = (i) => (i == null || i === "" ? "" : `${Number(i)}"`);
-export const waLink = (txt) => {
-  const n = String(process.env.NEXT_PUBLIC_WA || "").replace(/\D/g, "");
+export const waLink = (txt, numero) => {
+  const n = String(numero || "").replace(/\D/g, "");
   return n ? `https://wa.me/${n}?text=${encodeURIComponent(txt)}` : "#";
 };
 export function specsLista(s) {

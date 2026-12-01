@@ -122,9 +122,59 @@ function Form({ inicial, categorias, cerrar }) {
   );
 }
 
-export default function AdminPanel({ productos, categorias }) {
+const CAMPOS_NEGOCIO = [
+  ["whatsapp", "WhatsApp (con 591, solo números)", { inputMode: "numeric" }],
+  ["direccion", "Dirección", {}],
+  ["facebook", "Facebook (link)", {}],
+  ["instagram", "Instagram (link)", {}],
+  ["tiktok", "TikTok (link)", {}],
+];
+
+function DatosNegocio({ inicial }) {
+  const [d, setD] = useState(inicial);
+  const [abierto, setAbierto] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+
+  async function guardar(e) {
+    e.preventDefault();
+    setBusy(true);
+    setMsg("");
+    const r = await fetch("/api/config", { method: "PUT", headers: hdr, body: JSON.stringify(d) });
+    const j = await r.json().catch(() => ({}));
+    setBusy(false);
+    if (r.ok) {
+      setD(j);
+      setMsg("Guardado");
+    } else setMsg(j.error || "Error " + r.status);
+  }
+
+  return (
+    <div className="rounded-xl bg-slate-900 border border-slate-800 p-3 mb-3">
+      <button type="button" onClick={() => setAbierto(!abierto)} className="w-full text-left text-sm font-semibold">
+        {abierto ? "▾" : "▸"} Datos del negocio
+      </button>
+      {abierto && (
+        <form onSubmit={guardar} className="mt-3 space-y-3">
+          {CAMPOS_NEGOCIO.map(([k, label, extra]) => (
+            <Campo key={k} label={label}>
+              <input className={inp} value={d[k] || ""} onChange={(e) => setD((x) => ({ ...x, [k]: e.target.value }))} {...extra} />
+            </Campo>
+          ))}
+          {msg && <p className="text-sm text-slate-300">{msg}</p>}
+          <button disabled={busy} className="w-full rounded-lg bg-sky-600 py-2 font-semibold disabled:opacity-50">
+            {busy ? "Espera..." : "Guardar datos"}
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}
+
+export default function AdminPanel({ productos, categorias, config }) {
   const [ed, setEd] = useState(null);
   const [err, setErr] = useState("");
+  const bajos = productos.filter((p) => p.stock <= 3).sort((a, b) => a.stock - b.stock);
 
   async function borrar(p) {
     if (!confirm(`¿Borrar "${p.name}"?`)) return;
@@ -146,6 +196,17 @@ export default function AdminPanel({ productos, categorias }) {
         <h1 className="text-xl font-bold">Admin</h1>
         <button onClick={salir} className="text-sm text-slate-400">Salir</button>
       </div>
+      <DatosNegocio inicial={config} />
+      {bajos.length > 0 && (
+        <div className="rounded-xl border border-red-800 bg-red-950/40 p-3 mb-3 text-sm">
+          <p className="font-semibold text-red-300">Se están acabando ({bajos.length})</p>
+          <ul className="mt-1 text-slate-300">
+            {bajos.map((p) => (
+              <li key={p.id}>{p.name}: {p.stock <= 0 ? "agotado" : `quedan ${p.stock}`}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       <button onClick={() => setEd({})} className="w-full rounded-lg bg-sky-600 py-2 font-semibold mb-3">
         + Nuevo producto
       </button>

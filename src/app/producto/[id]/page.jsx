@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { obtenerProducto, accesoriosSugeridos } from "@/lib/queries";
+import { obtenerProducto, accesoriosSugeridos, obtenerConfig } from "@/lib/queries";
 import { precio, fotos, pantalla, waLink, specsLista } from "@/lib/format";
 import Cabecera from "@/components/Cabecera";
 import Tarjeta from "@/components/Tarjeta";
@@ -13,6 +13,7 @@ export default async function Ficha({ params }) {
   const p = await obtenerProducto(Number(id));
   if (!p) notFound();
   const acc = await accesoriosSugeridos(p.id);
+  const cfg = await obtenerConfig();
   const fs = fotos(p.img);
   const specs = specsLista(p.specs);
   const oferta = p.old_price && Number(p.old_price) > Number(p.price);
@@ -57,7 +58,7 @@ export default async function Ficha({ params }) {
       )}
       <div className="mt-5 space-y-2">
         <a
-          href={waLink(`Hola, me interesa: ${p.name} (${precio(p.price)})`)}
+          href={waLink(`Hola, me interesa: ${p.name} (${precio(p.price)})`, cfg.whatsapp)}
           target="_blank"
           rel="noopener noreferrer"
           className="block text-center rounded-lg bg-green-600 py-3 font-semibold"

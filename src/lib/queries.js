@@ -2,6 +2,23 @@ import { sql } from "@/lib/db";
 
 export const UMBRAL_STOCK = 3;
 
+export const CLAVES_CONFIG = ["whatsapp", "direccion", "facebook", "instagram", "tiktok"];
+
+export async function obtenerConfig() {
+  const filas = await sql`SELECT clave, valor FROM config`;
+  const c = Object.fromEntries(CLAVES_CONFIG.map((k) => [k, ""]));
+  for (const f of filas) if (f.clave in c) c[f.clave] = f.valor;
+  return c;
+}
+
+export async function guardarConfig(d) {
+  for (const k of CLAVES_CONFIG) {
+    await sql`INSERT INTO config (clave, valor) VALUES (${k}, ${d[k] ?? ""})
+      ON CONFLICT (clave) DO UPDATE SET valor = EXCLUDED.valor`;
+  }
+  return obtenerConfig();
+}
+
 const ORDEN = {
   nuevos: "created_at DESC",
   precio_asc: "price::numeric ASC",
