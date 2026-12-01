@@ -34,6 +34,17 @@ function useCarrito() {
   return c;
 }
 
+export function ContadorCarrito() {
+  const c = useCarrito();
+  const n = c ? Object.values(c).reduce((t, q) => t + Number(q || 0), 0) : 0;
+  return (
+    <Link href="/carrito" className="text-sm text-sky-400">
+      Carrito
+      {n > 0 && <span className="ml-1 rounded-full bg-sky-600 px-1.5 py-0.5 text-xs text-white">{n}</span>}
+    </Link>
+  );
+}
+
 export function BotonCarrito({ id, agotado }) {
   const c = useCarrito();
   const n = (c && c[id]) || 0;
@@ -88,8 +99,8 @@ export function PedidoCarrito({ numero }) {
   return (
     <div className="space-y-3">
       {items.map(({ id, p, ok, stock, qty }) => (
-        <div key={id} className="flex items-center gap-3 rounded-xl bg-slate-900 border border-slate-800 p-2">
-          {fotos(p.img)[0] ? <img src={fotos(p.img)[0]} alt="" className="h-16 w-16 object-cover rounded-lg bg-slate-800" /> : <div className="h-16 w-16 rounded-lg bg-slate-800" />}
+        <div key={id} className="flex items-center gap-3 rounded-2xl bg-slate-900 border border-slate-800 p-3">
+          {fotos(p.img)[0] ? <img src={fotos(p.img)[0]} alt="" className="h-20 w-20 shrink-0 object-cover rounded-xl bg-slate-800" /> : <div className="h-20 w-20 shrink-0 rounded-xl bg-slate-800" />}
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold truncate">{p.name}</p>
             <p className="text-xs text-slate-400">{precio(p.price)}{!ok && " · Agotado"}</p>
@@ -104,11 +115,14 @@ export function PedidoCarrito({ numero }) {
           <button type="button" onClick={() => poner(id, 0)} className="text-xs px-2 py-1 rounded border border-red-700 text-red-400">Quitar</button>
         </div>
       ))}
-      <p className="text-lg font-bold">Total: {precio(total)}</p>
+      <div className="flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900 p-4">
+        <span className="text-slate-400">Total</span>
+        <span className="text-2xl font-extrabold">{precio(total)}</span>
+      </div>
       {!numero ? (
         <p className="text-sm text-slate-400">El pedido por WhatsApp no está disponible por ahora.</p>
       ) : total > 0 ? (
-        <a href={waLink(msg, numero)} target="_blank" rel="noopener noreferrer" className="block text-center rounded-lg bg-green-600 py-3 font-semibold">
+        <a href={waLink(msg, numero)} target="_blank" rel="noopener noreferrer" className="block text-center rounded-lg bg-green-600 py-3 font-semibold shadow-lg shadow-green-900/40">
           Pedir por WhatsApp
         </a>
       ) : null}
