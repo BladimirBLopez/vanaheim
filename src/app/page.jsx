@@ -111,12 +111,12 @@ export default async function Home() {
 
         {/* PORTADA PRINCIPAL */}
 
-        <section className="relative isolate mt-5 overflow-hidden rounded-[28px] border border-[#173653] bg-[#06111F] text-white shadow-2xl shadow-slate-900/10 sm:mt-7 sm:rounded-[36px]">
+        <section className="relative isolate left-1/2 mt-0 w-screen -translate-x-1/2 overflow-hidden bg-[#06111F] text-white">
 
           {/* ILUMINACIÓN */}
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_80%_45%,rgba(8,123,255,0.25),transparent_45%),radial-gradient(ellipse_at_15%_100%,rgba(0,212,232,0.12),transparent_45%)]" />
 
-          <div className="relative z-10 grid items-center lg:grid-cols-[1.05fr_0.95fr]">
+          <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center lg:grid-cols-[1.05fr_0.95fr]">
 
             {/* TEXTO */}
             <div className="px-6 pb-8 pt-12 sm:px-10 sm:pb-10 sm:pt-16 lg:px-14 lg:py-20">

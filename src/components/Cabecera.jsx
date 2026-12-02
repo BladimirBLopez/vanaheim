@@ -43,7 +43,7 @@ export default async function Cabecera() {
   } catch {}
 
   return (
-    <header className="sticky top-0 z-50 border-b border-cyan-400/15 bg-[#061321]/95 text-white shadow-lg shadow-black/20 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 bg-[#06111F] text-white backdrop-blur-xl">
 
       {/* BARRA PRINCIPAL */}
 
