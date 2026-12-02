@@ -119,7 +119,7 @@ export default async function Home() {
           <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center lg:grid-cols-[1.05fr_0.95fr]">
 
             {/* TEXTO */}
-            <div className="px-6 pb-8 pt-12 sm:px-10 sm:pb-10 sm:pt-16 lg:px-14 lg:py-20">
+            <div className="px-6 pb-5 pt-10 sm:px-10 sm:pb-6 sm:pt-14 lg:col-start-1 lg:row-start-1 lg:px-14 lg:py-16">
 
               <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-4 py-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
@@ -160,44 +160,10 @@ export default async function Home() {
 
               </div>
 
-              {/* BENEFICIOS */}
-              <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-5 border-t border-white/10 pt-7 sm:grid-cols-3">
-
-                <div>
-                  <FiShield className="mb-2 text-cyan-400" size={21} />
-                  <p className="text-xs font-bold text-white">
-                    Garantía
-                  </p>
-                  <p className="mt-1 text-[10px] text-slate-400">
-                    Productos con respaldo
-                  </p>
-                </div>
-
-                <div>
-                  <FiMessageCircle className="mb-2 text-cyan-400" size={21} />
-                  <p className="text-xs font-bold text-white">
-                    Atención directa
-                  </p>
-                  <p className="mt-1 text-[10px] text-slate-400">
-                    Asesoramiento por WhatsApp
-                  </p>
-                </div>
-
-                <div className="col-span-2 sm:col-span-1">
-                  <FiCheckCircle className="mb-2 text-cyan-400" size={21} />
-                  <p className="text-xs font-bold text-white">
-                    Confianza
-                  </p>
-                  <p className="mt-1 text-[10px] text-slate-400">
-                    Atención personalizada
-                  </p>
-                </div>
-
-              </div>
             </div>
 
             {/* PRODUCTO PROTAGONISTA */}
-            <div className="relative flex min-h-[330px] items-center justify-center px-5 pb-24 sm:min-h-[430px] lg:min-h-[570px] lg:px-8 lg:py-10">
+            <div className="relative flex min-h-[310px] items-center justify-center px-4 pb-24 sm:min-h-[360px] lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:min-h-[570px] lg:px-8 lg:py-10">
 
               <div className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full border border-cyan-300/20 bg-blue-500/10 shadow-[0_0_100px_rgba(8,123,255,0.20)] sm:h-80 sm:w-80" />
 
@@ -212,7 +178,7 @@ export default async function Home() {
                     src={imagen}
                     alt={destacada.name}
                     fetchPriority="high"
-                    className="max-h-[340px] w-full max-w-[510px] object-contain drop-shadow-[0_25px_35px_rgba(0,0,0,0.45)] transition duration-500 hover:scale-105 sm:max-h-[430px] lg:max-h-[490px]"
+                    className="max-h-[270px] w-full max-w-[510px] object-contain drop-shadow-[0_25px_35px_rgba(0,0,0,0.45)] transition duration-500 hover:scale-105 sm:max-h-[360px] lg:max-h-[490px]"
                   />
                 </Link>
               ) : (
@@ -266,6 +232,30 @@ export default async function Home() {
 
                 </div>
               )}
+
+            </div>
+
+
+            {/* BENEFICIOS */}
+            <div className="grid grid-cols-2 gap-x-5 gap-y-5 border-t border-white/10 px-6 pb-10 pt-6 sm:grid-cols-3 sm:px-10 lg:col-start-1 lg:row-start-2 lg:grid-cols-3 lg:px-14 lg:pb-12 lg:pt-2">
+
+              <div>
+                <FiShield className="mb-2 text-cyan-400" size={21} />
+                <p className="text-xs font-bold text-white">Garantía</p>
+                <p className="mt-1 text-[10px] text-slate-400">Productos con respaldo</p>
+              </div>
+
+              <div>
+                <FiMessageCircle className="mb-2 text-cyan-400" size={21} />
+                <p className="text-xs font-bold text-white">Atención directa</p>
+                <p className="mt-1 text-[10px] text-slate-400">Asesoramiento por WhatsApp</p>
+              </div>
+
+              <div className="col-span-2 sm:col-span-1">
+                <FiCheckCircle className="mb-2 text-cyan-400" size={21} />
+                <p className="text-xs font-bold text-white">Confianza</p>
+                <p className="mt-1 text-[10px] text-slate-400">Atención personalizada</p>
+              </div>
 
             </div>
 
