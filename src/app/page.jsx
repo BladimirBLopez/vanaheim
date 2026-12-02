@@ -119,33 +119,33 @@ export default async function Home() {
           <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center lg:grid-cols-[1.05fr_0.95fr]">
 
             {/* TEXTO */}
-            <div className="px-6 pb-5 pt-10 sm:px-10 sm:pb-6 sm:pt-14 lg:col-start-1 lg:row-start-1 lg:px-14 lg:py-16">
+            <div className="px-5 pb-0 pt-5 sm:px-10 sm:pb-6 sm:pt-14 lg:col-start-1 lg:row-start-1 lg:px-14 lg:py-16">
 
-              <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-4 py-2">
+              <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3 py-1.5 sm:px-4 sm:py-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
                 <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-cyan-300">
                   VANAHEIM IMPORT & EXPORT
                 </span>
               </div>
 
-              <h1 className="mt-7 max-w-xl text-[38px] font-black leading-[1.08] tracking-tight sm:text-5xl lg:text-[58px]">
+              <h1 className="mt-4 max-w-xl text-[30px] font-black leading-[1.04] tracking-tight sm:mt-7 sm:text-5xl lg:text-[58px]">
                 Tecnología que conecta{" "}
                 <span className="bg-gradient-to-r from-[#49B5FF] to-[#00D4E8] bg-clip-text text-transparent">
                   tu futuro.
                 </span>
               </h1>
 
-              <p className="mt-6 max-w-lg text-sm leading-7 text-slate-300 sm:text-base">
+              <p className="mt-3 max-w-lg text-xs leading-5 text-slate-300 sm:mt-6 sm:text-base sm:leading-7">
                 Descubre portátiles, monitores y accesorios de
                 computación. Encuentra el equipo ideal para trabajar,
                 estudiar, crear y llevar tus ideas más lejos.
               </p>
 
-              <div className="mt-8 flex flex-wrap gap-3">
+              <div className="mt-5 flex flex-wrap gap-2.5 sm:mt-8 sm:gap-3">
 
                 <Link
                   href="/catalogo"
-                  className="inline-flex items-center gap-3 rounded-xl bg-[#087BFF] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-500"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#087BFF] px-4 py-3 text-xs font-bold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-500 sm:gap-3 sm:px-5 sm:py-3.5 sm:text-sm"
                 >
                   Explorar catálogo
                   <FiArrowRight size={18} />
@@ -153,7 +153,7 @@ export default async function Home() {
 
                 <Link
                   href="/catalogo?oferta=1"
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-5 py-3.5 text-sm font-bold text-white transition hover:border-cyan-400/50 hover:bg-white/5"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-4 py-3 text-xs font-bold text-white transition hover:border-cyan-400/50 hover:bg-white/5 sm:px-5 sm:py-3.5 sm:text-sm"
                 >
                   Ver ofertas
                 </Link>
@@ -163,11 +163,11 @@ export default async function Home() {
             </div>
 
             {/* PRODUCTO PROTAGONISTA */}
-            <div className="relative flex min-h-[310px] items-center justify-center px-4 pb-24 sm:min-h-[360px] lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:min-h-[570px] lg:px-8 lg:py-10">
+            <div className="relative flex min-h-[220px] items-center justify-center px-3 pb-[88px] sm:min-h-[360px] lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:min-h-[570px] lg:px-8 lg:py-10">
 
-              <div className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full border border-cyan-300/20 bg-blue-500/10 shadow-[0_0_100px_rgba(8,123,255,0.20)] sm:h-80 sm:w-80" />
+              <div className="pointer-events-none absolute left-1/2 top-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full border border-cyan-300/20 bg-blue-500/10 shadow-[0_0_100px_rgba(8,123,255,0.20)] sm:h-80 sm:w-80" />
 
-              <div className="pointer-events-none absolute left-1/2 top-1/2 h-52 w-52 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-400/10 blur-3xl" />
+              <div className="pointer-events-none absolute left-1/2 top-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-400/10 blur-3xl sm:h-52 sm:w-52" />
 
               {imagen ? (
                 <Link
@@ -178,7 +178,7 @@ export default async function Home() {
                     src={imagen}
                     alt={destacada.name}
                     fetchPriority="high"
-                    className="max-h-[270px] w-full max-w-[510px] object-contain drop-shadow-[0_25px_35px_rgba(0,0,0,0.45)] transition duration-500 hover:scale-105 sm:max-h-[360px] lg:max-h-[490px]"
+                    className="max-h-[185px] w-full max-w-[390px] object-contain drop-shadow-[0_25px_35px_rgba(0,0,0,0.45)] transition duration-500 hover:scale-105 sm:max-h-[360px] sm:max-w-[510px] lg:max-h-[490px]"
                   />
                 </Link>
               ) : (
@@ -192,7 +192,7 @@ export default async function Home() {
 
               {/* TARJETA PRODUCTO */}
               {destacada && (
-                <div className="absolute bottom-5 left-4 right-4 z-20 mx-auto max-w-sm rounded-2xl border border-white/15 bg-[#081B2D]/90 p-4 shadow-xl backdrop-blur-xl sm:bottom-8 sm:left-auto sm:right-8">
+                <div className="absolute bottom-3 left-3 right-3 z-20 mx-auto max-w-[340px] rounded-2xl border border-white/15 bg-[#081B2D]/95 p-3 shadow-xl backdrop-blur-xl sm:bottom-8 sm:left-auto sm:right-8 sm:max-w-sm sm:p-4">
 
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
@@ -236,35 +236,38 @@ export default async function Home() {
             </div>
 
 
-            {/* BENEFICIOS */}
-            <div className="grid grid-cols-2 gap-x-5 gap-y-5 border-t border-white/10 px-6 pb-10 pt-6 sm:grid-cols-3 sm:px-10 lg:col-start-1 lg:row-start-2 lg:grid-cols-3 lg:px-14 lg:pb-12 lg:pt-2">
 
-              <div>
-                <FiShield className="mb-2 text-cyan-400" size={21} />
-                <p className="text-xs font-bold text-white">Garantía</p>
-                <p className="mt-1 text-[10px] text-slate-400">Productos con respaldo</p>
-              </div>
-
-              <div>
-                <FiMessageCircle className="mb-2 text-cyan-400" size={21} />
-                <p className="text-xs font-bold text-white">Atención directa</p>
-                <p className="mt-1 text-[10px] text-slate-400">Asesoramiento por WhatsApp</p>
-              </div>
-
-              <div className="col-span-2 sm:col-span-1">
-                <FiCheckCircle className="mb-2 text-cyan-400" size={21} />
-                <p className="text-xs font-bold text-white">Confianza</p>
-                <p className="mt-1 text-[10px] text-slate-400">Atención personalizada</p>
-              </div>
-
-            </div>
 
           </div>
         </section>
 
+
+        <section className="grid grid-cols-2 gap-x-5 gap-y-6 border-b border-slate-200 py-7 sm:grid-cols-3 sm:py-8">
+
+          <div>
+            <FiShield className="mb-2 text-[#087BFF]" size={21} />
+            <p className="text-xs font-bold text-slate-900">Garantía</p>
+            <p className="mt-1 text-[10px] text-slate-500">Productos con respaldo</p>
+          </div>
+
+          <div>
+            <FiMessageCircle className="mb-2 text-[#087BFF]" size={21} />
+            <p className="text-xs font-bold text-slate-900">Atención directa</p>
+            <p className="mt-1 text-[10px] text-slate-500">Asesoramiento por WhatsApp</p>
+          </div>
+
+          <div className="col-span-2 sm:col-span-1">
+            <FiCheckCircle className="mb-2 text-[#087BFF]" size={21} />
+            <p className="text-xs font-bold text-slate-900">Confianza</p>
+            <p className="mt-1 text-[10px] text-slate-500">Atención personalizada</p>
+          </div>
+
+        </section>
+
+
         {/* CATEGORÍAS */}
 
-        <section className="mb-16 mt-16 sm:mb-20 sm:mt-20">
+        <section className="mb-16 mt-10 sm:mb-20 sm:mt-14">
 
           <div className="mb-7">
             <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-blue-600">
