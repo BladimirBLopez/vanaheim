@@ -81,13 +81,17 @@ export function ContadorCarrito() {
   return (
     <Link
       href="/carrito"
-      className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700"
+      aria-label={`Ver carrito${cantidad > 0 ? `, ${cantidad} unidades` : ""}`}
+      className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-white transition hover:border-cyan-400/50 hover:bg-cyan-400/10 sm:w-auto sm:gap-2 sm:px-3"
     >
-      <FiShoppingBag size={17} />
-      <span>Carrito</span>
+      <FiShoppingBag size={19} />
+
+      <span className="hidden text-sm font-semibold sm:inline">
+        Carrito
+      </span>
 
       {cantidad > 0 && (
-        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-bold text-white">
+        <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#087BFF] px-1 text-[10px] font-extrabold text-white ring-2 ring-[#06111F] sm:static sm:ml-1 sm:ring-0">
           {cantidad}
         </span>
       )}
