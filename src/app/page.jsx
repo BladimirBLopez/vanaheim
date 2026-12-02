@@ -91,6 +91,9 @@ export default async function Home() {
   const candidatos = [...ofs, ...mv];
 
   const destacada =
+    candidatos.find(
+      (p) => String(p.id) === "4" && fotos(p.img).length > 0
+    ) ||
     candidatos.find((p) => fotos(p.img).length > 0) ||
     candidatos[0] ||
     null;
@@ -127,29 +130,30 @@ export default async function Home() {
 
         {/* PORTADA PRINCIPAL */}
 
-        <section className="relative isolate left-1/2 mt-0 w-screen -translate-x-1/2 overflow-hidden bg-[#06111F] text-white">
+        <section className="relative isolate left-1/2 w-screen -translate-x-1/2 overflow-hidden bg-[#06111F] text-white">
 
-          <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center lg:grid-cols-[1.05fr_0.95fr]">
+          <div className="mx-auto grid w-full max-w-7xl items-center gap-5 px-5 py-7 sm:gap-8 sm:px-8 sm:py-10 lg:min-h-[540px] lg:grid-cols-[0.9fr_1.1fr] lg:gap-10 lg:px-14 lg:py-12">
 
-            {/* TEXTO */}
-            <div className="px-5 pb-3 pt-7 sm:px-10 sm:pb-6 sm:pt-14 lg:col-start-1 lg:row-start-1 lg:px-14 lg:py-16">
+            {/* MENSAJE PRINCIPAL */}
 
-              <h1 className="mt-0 max-w-xl text-[30px] font-black leading-[1.04] tracking-tight sm:text-5xl lg:text-[58px]">
+            <div className="relative z-10 max-w-xl">
+
+              <h1 className="max-w-xl text-[34px] font-black leading-[1.02] tracking-tight sm:text-5xl lg:text-[58px]">
                 Tecnología que conecta{" "}
-                <span className="bg-gradient-to-r from-[#49B5FF] to-[#00D4E8] bg-clip-text text-transparent">
+                <span className="text-cyan-400">
                   tu futuro.
                 </span>
               </h1>
 
-              <p className="mt-3 max-w-lg text-sm leading-6 text-slate-300 sm:mt-6 sm:text-base sm:leading-7">
+              <p className="mt-4 max-w-md text-sm leading-6 text-slate-300 sm:text-base sm:leading-7">
                 Portátiles, monitores y accesorios para trabajar, estudiar y crear.
               </p>
 
-              <div className="mt-5 flex flex-wrap gap-2.5 sm:mt-8 sm:gap-3">
+              <div className="mt-6 flex flex-wrap gap-3">
 
                 <Link
                   href="/catalogo"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#087BFF] px-4 py-3 text-xs font-bold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-500 sm:gap-3 sm:px-5 sm:py-3.5 sm:text-sm"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#087BFF] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-blue-500"
                 >
                   Explorar catálogo
                   <FiArrowRight size={18} />
@@ -157,7 +161,7 @@ export default async function Home() {
 
                 <Link
                   href="/catalogo?oferta=1"
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-4 py-3 text-xs font-bold text-white transition hover:border-cyan-400/50 hover:bg-white/5 sm:px-5 sm:py-3.5 sm:text-sm"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-5 py-3.5 text-sm font-bold text-white transition hover:border-cyan-400 hover:text-cyan-300"
                 >
                   Ver ofertas
                 </Link>
@@ -166,103 +170,117 @@ export default async function Home() {
 
             </div>
 
-            {/* PRODUCTO PROTAGONISTA */}
-            <div className="relative flex min-h-0 flex-col items-center justify-center px-4 pb-5 pt-3 sm:min-h-[360px] lg:col-start-2 lg:row-start-1 lg:min-h-[570px] lg:px-8 lg:py-10">
+            {/* MONITOR PROTAGONISTA */}
+
+            <div className="relative flex min-h-[250px] flex-col items-center justify-center pt-1 sm:min-h-[390px] lg:min-h-[480px]">
 
               {imagen ? (
                 <Link
                   href={`/producto/${destacada.id}`}
-                  className="relative z-10 flex w-full items-center justify-center"
+                  aria-label={`Ver ${destacada.name}`}
+                  className="flex w-full items-center justify-center"
                 >
                   <img
                     src={imagen}
                     alt={destacada.name}
                     fetchPriority="high"
-                    className="max-h-[200px] w-full max-w-[390px] object-contain drop-shadow-[0_20px_30px_rgba(0,0,0,0.35)] transition duration-500 hover:scale-105 sm:max-h-[360px] sm:max-w-[510px] lg:max-h-[490px]"
+                    className="block max-h-[245px] w-full max-w-[500px] object-contain sm:max-h-[360px] lg:max-h-[420px]"
                   />
                 </Link>
               ) : (
-                <div className="relative z-10 flex flex-col items-center gap-5 text-center">
-                  <FiMonitor size={130} className="text-cyan-400 drop-shadow-[0_0_35px_rgba(0,212,232,0.3)]" />
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-300">
-                    Tecnología para tu mundo
-                  </p>
-                </div>
+                <FiMonitor
+                  size={150}
+                  className="text-cyan-400"
+                />
               )}
 
-              {/* TARJETA PRODUCTO */}
-              {destacada && (
-                <div className="relative z-20 mx-auto mt-[-8px] w-full max-w-[340px] rounded-2xl border border-white/15 bg-[#06111F]/95 p-3 shadow-xl backdrop-blur-xl sm:max-w-sm sm:p-4 lg:absolute lg:bottom-8 lg:left-8 lg:right-8 lg:mx-auto lg:mt-0 lg:w-auto">
+              {/* PRECIO Y OFERTA */}
 
-                  <div className="flex items-center justify-between gap-3">
+              {destacada && (
+                <div className="relative z-10 mt-2 w-full max-w-[390px] rounded-2xl border border-white/15 bg-[#06111F] px-4 py-3 sm:px-5 sm:py-4">
+
+                  <div className="flex items-center justify-between gap-4">
+
                     <div className="min-w-0">
-                      <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-cyan-400">
-                        {tieneOferta ? "Oferta destacada" : "Producto destacado"}
-                      </p>
+
+                      <div className="flex flex-wrap items-center gap-2">
+
+                        <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-cyan-400">
+                          {tieneOferta ? "Oferta destacada" : "Producto destacado"}
+                        </p>
+
+                        {tieneOferta && (
+                          <span className="rounded-full bg-red-500/15 px-2 py-1 text-[10px] font-bold text-red-300">
+                            -{descuento}%
+                          </span>
+                        )}
+
+                      </div>
 
                       <p className="mt-1 truncate text-sm font-bold text-white">
                         {destacada.name}
                       </p>
 
-                      <p className="mt-2 text-lg font-black text-white">
-                        {precio(precioActual)}
-                      </p>
+                      <div className="mt-2 flex flex-wrap items-baseline gap-2">
+
+                        <span className="text-xl font-black text-white">
+                          {precio(precioActual)}
+                        </span>
+
+                        {tieneOferta && (
+                          <span className="text-xs text-slate-400 line-through">
+                            {precio(precioReferencia)}
+                          </span>
+                        )}
+
+                      </div>
+
                     </div>
 
                     <Link
                       href={`/producto/${destacada.id}`}
                       aria-label="Ver producto destacado"
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white transition hover:bg-cyan-500"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#087BFF] text-white transition hover:bg-cyan-500"
                     >
                       <FiArrowRight size={19} />
                     </Link>
+
                   </div>
-
-                  {tieneOferta && (
-                    <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
-                      <span className="text-xs text-slate-400">
-                        Antes: {precio(precioReferencia)}
-                      </span>
-
-                      <span className="rounded-full bg-red-500/15 px-3 py-1 text-[10px] font-bold text-red-300">
-                        -{descuento}%
-                      </span>
-                    </div>
-                  )}
 
                 </div>
               )}
 
             </div>
 
-
-
-
           </div>
 
-        <div className="mx-auto grid max-w-3xl grid-cols-2 gap-4 border-t border-white/10 px-5 py-5 sm:gap-10 sm:px-8 sm:py-6">
+          {/* CONFIANZA Y SERVICIO */}
 
-          <div className="flex items-center gap-3">
-            <FiShield className="shrink-0 text-cyan-400" size={21} />
-            <div>
-              <p className="text-xs font-bold text-white">Garantía</p>
-              <p className="mt-1 text-[10px] text-slate-400">Productos con respaldo</p>
+          <div className="mx-auto grid max-w-3xl grid-cols-2 gap-4 border-t border-white/10 px-5 py-5 sm:gap-10 sm:px-8 sm:py-6">
+
+            <div className="flex items-center gap-3">
+              <FiShield className="shrink-0 text-cyan-400" size={22} />
+              <div>
+                <p className="text-xs font-bold text-white">Garantía</p>
+                <p className="mt-1 text-[10px] text-slate-400">
+                  Productos con respaldo
+                </p>
+              </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-3">
-            <FiMessageCircle className="shrink-0 text-cyan-400" size={21} />
-            <div>
-              <p className="text-xs font-bold text-white">Asesoramiento</p>
-              <p className="mt-1 text-[10px] text-slate-400">Atención por WhatsApp</p>
+            <div className="flex items-center gap-3">
+              <FiMessageCircle className="shrink-0 text-cyan-400" size={22} />
+              <div>
+                <p className="text-xs font-bold text-white">Asesoramiento</p>
+                <p className="mt-1 text-[10px] text-slate-400">
+                  Atención por WhatsApp
+                </p>
+              </div>
             </div>
-          </div>
 
-        </div>
+          </div>
 
         </section>
-
-
 
 
 
