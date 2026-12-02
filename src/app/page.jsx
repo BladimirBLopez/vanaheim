@@ -12,7 +12,6 @@ import {
   FiHeadphones,
   FiShield,
   FiMessageCircle,
-  FiCheckCircle,
 } from "react-icons/fi";
 
 export const dynamic = "force-dynamic";
@@ -89,18 +88,35 @@ export default async function Home() {
     masVendidos(4),
   ]);
 
-  const destacada = ofs[0] || mv[0] || null;
+  const candidatos = [...ofs, ...mv];
+
+  const destacada =
+    candidatos.find((p) => fotos(p.img).length > 0) ||
+    candidatos[0] ||
+    null;
+
   const imagen = destacada ? fotos(destacada.img)[0] : null;
 
-  const tieneOferta = destacada &&
-    destacada.old_price != null &&
-    Number(destacada.old_price) > Number(destacada.price);
+  const precioActual = Number(
+    destacada?.effective_price ?? destacada?.price ?? 0
+  );
 
-  const descuento = tieneOferta
-    ? Math.round(
-        (1 - Number(destacada.price) / Number(destacada.old_price)) * 100
-      )
-    : 0;
+  const precioReferencia = Number(
+    destacada?.discount_reference_price ?? destacada?.old_price ?? 0
+  );
+
+  const tieneOferta =
+    Boolean(destacada?.discount_source) &&
+    Number(destacada?.discount_amount ?? 0) > 0 &&
+    precioReferencia > precioActual;
+
+  const descuento =
+    Number(destacada?.discount_percent) ||
+    (tieneOferta
+      ? Math.round(
+          ((precioReferencia - precioActual) / precioReferencia) * 100
+        )
+      : 0);
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#F8FAFC] text-slate-900">
@@ -113,32 +129,20 @@ export default async function Home() {
 
         <section className="relative isolate left-1/2 mt-0 w-screen -translate-x-1/2 overflow-hidden bg-[#06111F] text-white">
 
-          {/* ILUMINACIÓN */}
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_80%_45%,rgba(8,123,255,0.25),transparent_45%),radial-gradient(ellipse_at_15%_100%,rgba(0,212,232,0.12),transparent_45%)]" />
-
           <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center lg:grid-cols-[1.05fr_0.95fr]">
 
             {/* TEXTO */}
-            <div className="px-5 pb-0 pt-5 sm:px-10 sm:pb-6 sm:pt-14 lg:col-start-1 lg:row-start-1 lg:px-14 lg:py-16">
+            <div className="px-5 pb-3 pt-7 sm:px-10 sm:pb-6 sm:pt-14 lg:col-start-1 lg:row-start-1 lg:px-14 lg:py-16">
 
-              <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3 py-1.5 sm:px-4 sm:py-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
-                <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-cyan-300">
-                  VANAHEIM IMPORT & EXPORT
-                </span>
-              </div>
-
-              <h1 className="mt-4 max-w-xl text-[30px] font-black leading-[1.04] tracking-tight sm:mt-7 sm:text-5xl lg:text-[58px]">
+              <h1 className="mt-0 max-w-xl text-[30px] font-black leading-[1.04] tracking-tight sm:text-5xl lg:text-[58px]">
                 Tecnología que conecta{" "}
                 <span className="bg-gradient-to-r from-[#49B5FF] to-[#00D4E8] bg-clip-text text-transparent">
                   tu futuro.
                 </span>
               </h1>
 
-              <p className="mt-3 max-w-lg text-xs leading-5 text-slate-300 sm:mt-6 sm:text-base sm:leading-7">
-                Descubre portátiles, monitores y accesorios de
-                computación. Encuentra el equipo ideal para trabajar,
-                estudiar, crear y llevar tus ideas más lejos.
+              <p className="mt-3 max-w-lg text-sm leading-6 text-slate-300 sm:mt-6 sm:text-base sm:leading-7">
+                Portátiles, monitores y accesorios para trabajar, estudiar y crear.
               </p>
 
               <div className="mt-5 flex flex-wrap gap-2.5 sm:mt-8 sm:gap-3">
@@ -163,22 +167,18 @@ export default async function Home() {
             </div>
 
             {/* PRODUCTO PROTAGONISTA */}
-            <div className="relative flex min-h-[220px] items-center justify-center px-3 pb-[88px] sm:min-h-[360px] lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:min-h-[570px] lg:px-8 lg:py-10">
-
-              <div className="pointer-events-none absolute left-1/2 top-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full border border-cyan-300/20 bg-blue-500/10 shadow-[0_0_100px_rgba(8,123,255,0.20)] sm:h-80 sm:w-80" />
-
-              <div className="pointer-events-none absolute left-1/2 top-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-400/10 blur-3xl sm:h-52 sm:w-52" />
+            <div className="relative flex min-h-0 flex-col items-center justify-center px-4 pb-5 pt-3 sm:min-h-[360px] lg:col-start-2 lg:row-start-1 lg:min-h-[570px] lg:px-8 lg:py-10">
 
               {imagen ? (
                 <Link
                   href={`/producto/${destacada.id}`}
-                  className="relative z-10 flex h-full w-full items-center justify-center"
+                  className="relative z-10 flex w-full items-center justify-center"
                 >
                   <img
                     src={imagen}
                     alt={destacada.name}
                     fetchPriority="high"
-                    className="max-h-[185px] w-full max-w-[390px] object-contain drop-shadow-[0_25px_35px_rgba(0,0,0,0.45)] transition duration-500 hover:scale-105 sm:max-h-[360px] sm:max-w-[510px] lg:max-h-[490px]"
+                    className="max-h-[200px] w-full max-w-[390px] object-contain drop-shadow-[0_20px_30px_rgba(0,0,0,0.35)] transition duration-500 hover:scale-105 sm:max-h-[360px] sm:max-w-[510px] lg:max-h-[490px]"
                   />
                 </Link>
               ) : (
@@ -192,7 +192,7 @@ export default async function Home() {
 
               {/* TARJETA PRODUCTO */}
               {destacada && (
-                <div className="absolute bottom-3 left-3 right-3 z-20 mx-auto max-w-[340px] rounded-2xl border border-white/15 bg-[#081B2D]/95 p-3 shadow-xl backdrop-blur-xl sm:bottom-8 sm:left-auto sm:right-8 sm:max-w-sm sm:p-4">
+                <div className="relative z-20 mx-auto mt-[-8px] w-full max-w-[340px] rounded-2xl border border-white/15 bg-[#06111F]/95 p-3 shadow-xl backdrop-blur-xl sm:max-w-sm sm:p-4 lg:absolute lg:bottom-8 lg:left-8 lg:right-8 lg:mx-auto lg:mt-0 lg:w-auto">
 
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
@@ -205,7 +205,7 @@ export default async function Home() {
                       </p>
 
                       <p className="mt-2 text-lg font-black text-white">
-                        {precio(destacada.price)}
+                        {precio(precioActual)}
                       </p>
                     </div>
 
@@ -221,7 +221,7 @@ export default async function Home() {
                   {tieneOferta && (
                     <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
                       <span className="text-xs text-slate-400">
-                        Antes: {precio(destacada.old_price)}
+                        Antes: {precio(precioReferencia)}
                       </span>
 
                       <span className="rounded-full bg-red-500/15 px-3 py-1 text-[10px] font-bold text-red-300">
@@ -239,30 +239,31 @@ export default async function Home() {
 
 
           </div>
+
+        <div className="mx-auto grid max-w-3xl grid-cols-2 gap-4 border-t border-white/10 px-5 py-5 sm:gap-10 sm:px-8 sm:py-6">
+
+          <div className="flex items-center gap-3">
+            <FiShield className="shrink-0 text-cyan-400" size={21} />
+            <div>
+              <p className="text-xs font-bold text-white">Garantía</p>
+              <p className="mt-1 text-[10px] text-slate-400">Productos con respaldo</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <FiMessageCircle className="shrink-0 text-cyan-400" size={21} />
+            <div>
+              <p className="text-xs font-bold text-white">Asesoramiento</p>
+              <p className="mt-1 text-[10px] text-slate-400">Atención por WhatsApp</p>
+            </div>
+          </div>
+
+        </div>
+
         </section>
 
 
-        <section className="grid grid-cols-2 gap-x-5 gap-y-6 border-b border-slate-200 py-7 sm:grid-cols-3 sm:py-8">
 
-          <div>
-            <FiShield className="mb-2 text-[#087BFF]" size={21} />
-            <p className="text-xs font-bold text-slate-900">Garantía</p>
-            <p className="mt-1 text-[10px] text-slate-500">Productos con respaldo</p>
-          </div>
-
-          <div>
-            <FiMessageCircle className="mb-2 text-[#087BFF]" size={21} />
-            <p className="text-xs font-bold text-slate-900">Atención directa</p>
-            <p className="mt-1 text-[10px] text-slate-500">Asesoramiento por WhatsApp</p>
-          </div>
-
-          <div className="col-span-2 sm:col-span-1">
-            <FiCheckCircle className="mb-2 text-[#087BFF]" size={21} />
-            <p className="text-xs font-bold text-slate-900">Confianza</p>
-            <p className="mt-1 text-[10px] text-slate-500">Atención personalizada</p>
-          </div>
-
-        </section>
 
 
         {/* CATEGORÍAS */}
