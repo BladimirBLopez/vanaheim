@@ -4,10 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import { precio } from "@/lib/format";
 
 const input =
-  "w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white outline-none focus:border-blue-500";
+  "w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/30";
 
 const panel =
-  "rounded-2xl border border-slate-800 bg-slate-900 p-4";
+  "rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 to-slate-900/60 p-4 shadow-lg shadow-black/20";
 
 function fechaLocal(date = new Date()) {
   const d = new Date(
