@@ -11,12 +11,12 @@ const VACIO = {
   name: "", category: "", brand: "", ram: "", cpu: "", inches: "",
   price: "", old_price: "", stock: "0", img: "", video: "", warranty: "", specs: "",
 };
-const inp = "w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/30";
+const inp = "w-full rounded-lg border border-slate-500 bg-slate-700/50 px-3 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/30";
 const hdr = { "Content-Type": "application/json" };
 
 function Campo({ label, children }) {
   return (
-    <label className="block text-xs text-slate-400">
+    <label className="block text-xs font-semibold text-slate-200">
       {label}
       <div className="mt-1 text-slate-100">{children}</div>
     </label>
@@ -74,8 +74,8 @@ function Form({ inicial, categorias, cerrar }) {
   }
 
   return (
-    <form onSubmit={guardar} className="space-y-3">
-      <h2 className="font-bold">{inicial?.id ? "Editar producto" : "Nuevo producto"}</h2>
+    <form onSubmit={guardar} className="space-y-4 rounded-2xl border border-slate-600 bg-slate-800 p-4 shadow-xl shadow-black/30 sm:p-6">
+      <h2 className="text-lg font-extrabold text-white">{inicial?.id ? "Editar producto" : "Nuevo producto"}</h2>
       <Campo label="Nombre">{t("name", { required: true })}</Campo>
       <Campo label="Categoría">
         <select className={inp} value={d.category} onChange={(e) => set("category", e.target.value)} required>
@@ -88,8 +88,8 @@ function Form({ inicial, categorias, cerrar }) {
         <Campo label="Procesador">{t("cpu")}</Campo>
         <Campo label="RAM (GB)">{t("ram", { type: "number", inputMode: "numeric" })}</Campo>
         <Campo label="Pantalla (pulgadas)">{t("inches", { type: "number", step: "any" })}</Campo>
-        <Campo label="Precio">{t("price", { type: "number", required: true })}</Campo>
-        <Campo label="Precio anterior">{t("old_price", { type: "number" })}</Campo>
+        <Campo label="Precio">{t("price", { type: "number", step: "any", required: true })}</Campo>
+        <Campo label="Precio anterior">{t("old_price", { type: "number", step: "any" })}</Campo>
         <Campo label="Stock">{t("stock", { type: "number", required: true })}</Campo>
         <Campo label="Garantía">{t("warranty")}</Campo>
       </div>
@@ -98,7 +98,7 @@ function Form({ inicial, categorias, cerrar }) {
         <textarea className={inp} rows={4} value={d.specs} onChange={(e) => set("specs", e.target.value)} />
       </Campo>
       <Campo label="Fotos (máx. 4 MB c/u)">
-        <input type="file" accept="image/*" multiple onChange={subir} disabled={busy} className="text-sm" />
+        <input type="file" accept="image/*" multiple onChange={subir} disabled={busy} className="block w-full text-sm text-slate-200 file:mr-3 file:rounded-lg file:border-0 file:bg-[#087BFF] file:px-3 file:py-2 file:text-sm file:font-semibold file:text-white" />
       </Campo>
       {lista.length > 0 && (
         <div className="flex gap-2 overflow-x-auto">
@@ -108,7 +108,7 @@ function Form({ inicial, categorias, cerrar }) {
               <button
                 type="button"
                 onClick={() => set("img", lista.filter((x) => x !== u).join(","))}
-                className="absolute top-0 right-0 bg-red-600 rounded-full w-6 h-6 text-xs"
+                className="absolute -right-1 -top-1 h-7 w-7 rounded-full bg-red-600 text-sm font-bold text-white shadow-lg"
               >
                 ×
               </button>
@@ -118,8 +118,8 @@ function Form({ inicial, categorias, cerrar }) {
       )}
       {msg && <p className="text-sm text-red-400">{msg}</p>}
       <div className="flex gap-2">
-        <button type="button" onClick={cerrar} className="flex-1 rounded-lg border border-slate-600 py-2">Cancelar</button>
-        <button disabled={busy} className="flex-1 rounded-lg bg-[#087BFF] py-2 font-semibold hover:bg-blue-500 disabled:opacity-50">
+        <button type="button" onClick={cerrar} className="flex-1 rounded-lg border border-slate-500 py-2.5 font-semibold text-slate-200 hover:bg-slate-700">Cancelar</button>
+        <button disabled={busy} className="flex-1 rounded-lg bg-[#087BFF] py-2.5 font-bold text-white shadow-lg shadow-blue-500/20 hover:bg-blue-500 disabled:opacity-50">
           {busy ? "Espera..." : "Guardar"}
         </button>
       </div>
