@@ -34,7 +34,7 @@ const enlaces = [
 
 export default function Cabecera() {
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-[#06111F] text-white shadow-[0_8px_30px_rgba(2,8,23,0.18)] backdrop-blur-xl">
+    <header className="sticky top-0 z-50 bg-[#06111F] text-white shadow-[0_8px_30px_rgba(2,8,23,0.18)] backdrop-blur-xl">
       <div className="mx-auto flex min-h-[68px] max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
 
         {/* IDENTIDAD */}

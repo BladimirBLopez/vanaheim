@@ -127,9 +127,9 @@ export default async function Home() {
 
         {/* PORTADA PRINCIPAL */}
 
-        <section className="relative isolate left-1/2 w-screen -translate-x-1/2 overflow-hidden bg-[#06111F] text-white">
+        <section className="vh-hero relative isolate left-1/2 -mt-px flex w-screen -translate-x-1/2 flex-col overflow-hidden bg-[#06111F] text-white">
 
-          <div className="mx-auto grid w-full max-w-7xl items-center gap-3 px-5 py-5 sm:gap-8 sm:px-8 sm:py-10 lg:min-h-[540px] lg:grid-cols-[0.9fr_1.1fr] lg:gap-10 lg:px-14 lg:py-12">
+          <div className="mx-auto grid w-full max-w-7xl flex-1 items-center gap-3 px-5 py-5 sm:gap-8 sm:px-8 sm:py-10 lg:min-h-[540px] lg:grid-cols-[0.9fr_1.1fr] lg:gap-10 lg:px-14 lg:py-12">
 
             {/* MENSAJE PRINCIPAL */}
 
@@ -253,7 +253,7 @@ export default async function Home() {
 
           {/* CONFIANZA Y SERVICIO */}
 
-          <div className="mx-auto grid max-w-3xl grid-cols-2 gap-4 border-t border-white/10 px-5 py-3 sm:gap-10 sm:px-8 sm:py-6">
+          <div className="mx-auto grid w-full max-w-3xl grid-cols-2 gap-3 border-t border-white/10 py-3 pl-5 pr-[4.75rem] sm:gap-10 sm:px-8 sm:py-6">
 
             <div className="flex items-center gap-3">
               <FiShield className="shrink-0 text-cyan-400" size={22} />

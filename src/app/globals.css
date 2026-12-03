@@ -52,3 +52,20 @@ img {
     padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* Portada: ocupa la primera pantalla (cabecera 68px + barra inferior 4rem) */
+.vh-hero {
+  min-height: calc(100vh - 68px - 4rem);
+  min-height: calc(100svh - 68px - 4rem - env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 1024px) {
+  .vh-hero {
+    min-height: 0;
+  }
+}
+
+/* Los buscadores marcan el foco en su contenedor, no con el contorno global */
+[role="search"] input:focus-visible {
+  outline: none;
+}
