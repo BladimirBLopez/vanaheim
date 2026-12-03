@@ -51,7 +51,7 @@ const ESTADOS = {
   },
   programada: {
     nombre: "Programada",
-    clase: "bg-blue-500/15 text-blue-400",
+    clase: "bg-blue-500/15 text-cyan-400",
   },
   finalizada: {
     nombre: "Finalizada",
@@ -363,7 +363,7 @@ export default function AdminPromociones({
           <button
             type="button"
             onClick={nueva}
-            className="rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white hover:bg-blue-700"
+            className="rounded-xl bg-[#087BFF] px-4 py-3 text-sm font-bold text-white hover:bg-blue-500"
           >
             + Nueva promoción
           </button>
@@ -395,7 +395,7 @@ export default function AdminPromociones({
             <p className="text-xs text-slate-400">
               Programadas
             </p>
-            <p className="mt-2 text-3xl font-black text-blue-400">
+            <p className="mt-2 text-3xl font-black text-cyan-400">
               {programadas}
             </p>
           </div>
@@ -676,7 +676,7 @@ export default function AdminPromociones({
             <button
               type="submit"
               disabled={guardando}
-              className="flex-1 rounded-xl bg-blue-600 py-3 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-40"
+              className="flex-1 rounded-xl bg-[#087BFF] py-3 text-sm font-bold text-white hover:bg-blue-500 disabled:opacity-40"
             >
               {guardando ? "Guardando..." : "Guardar promoción"}
             </button>
@@ -750,7 +750,7 @@ export default function AdminPromociones({
                           </span>
                         </div>
 
-                        <p className="mt-2 text-lg font-black text-blue-400">
+                        <p className="mt-2 text-lg font-black text-cyan-400">
                           {descuentoTexto(p)}
                         </p>
 

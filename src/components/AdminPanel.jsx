@@ -213,6 +213,16 @@ export default function AdminPanel({ productos, categorias, config }) {
     );
   }
 
+  const ICONOS = {
+    productos: "M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9",
+    inventario: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
+    ventas: "M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
+    promociones: "M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z",
+    configuracion: "M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4",
+  };
+  const Ico = ({ d }) => (
+    <svg className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+  );
   const secciones = [
     { id: "productos", nombre: "Productos" },
     { id: "inventario", nombre: "Inventario" },
@@ -222,7 +232,28 @@ export default function AdminPanel({ productos, categorias, config }) {
   ];
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <div className="mx-auto max-w-7xl gap-6 lg:flex">
+      <aside className="hidden w-56 shrink-0 lg:block">
+        <nav className="sticky top-4 space-y-1 rounded-2xl border border-slate-800 bg-slate-900/80 p-3">
+          {secciones.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => { setSeccion(s.id); setErr(""); }}
+              aria-pressed={seccion === s.id}
+              className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition ${
+                seccion === s.id
+                  ? "bg-[#087BFF] text-white shadow-lg shadow-blue-500/20"
+                  : "text-slate-400 hover:bg-slate-800 hover:text-white"
+              }`}
+            >
+              <Ico d={ICONOS[s.id]} />
+              {s.nombre}
+            </button>
+          ))}
+        </nav>
+      </aside>
+      <div className="min-w-0 flex-1 space-y-6 pb-24 lg:pb-0">
 
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -261,28 +292,19 @@ export default function AdminPanel({ productos, categorias, config }) {
         </div>
       </div>
 
-      <nav className="-mx-1 flex gap-2 overflow-x-auto border-b border-slate-800 px-1 pb-3 [scrollbar-width:none]">
+      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-slate-800 bg-slate-950/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
         {secciones.map((s) => (
           <button
             key={s.id}
             type="button"
-            onClick={() => {
-              setSeccion(s.id);
-              setErr("");
-            }}
+            onClick={() => { setSeccion(s.id); setErr(""); }}
             aria-pressed={seccion === s.id}
-            className={`shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-bold transition ${
-              seccion === s.id
-                ? "bg-[#087BFF] text-white shadow-lg shadow-blue-500/20"
-                : "border border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white"
+            className={`flex flex-col items-center gap-1 py-2.5 text-[10px] font-bold transition ${
+              seccion === s.id ? "text-cyan-400" : "text-slate-500"
             }`}
           >
-            {s.nombre}
-            {s.id === "productos" && (
-              <span className="ml-2 text-xs opacity-75">
-                {productos.length}
-              </span>
-            )}
+            <Ico d={ICONOS[s.id]} />
+            {s.id === "configuracion" ? "Ajustes" : s.nombre}
           </button>
         ))}
       </nav>
@@ -410,6 +432,7 @@ export default function AdminPanel({ productos, categorias, config }) {
           </ul>
         </section>
       )}
+      </div>
     </div>
   );
 }

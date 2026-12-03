@@ -507,7 +507,7 @@ export default function AdminVentas({ productos = [] }) {
               type="button"
               onClick={agregarProducto}
               disabled={!seleccionado || bloqueado}
-              className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-40"
+              className="rounded-xl bg-[#087BFF] px-5 py-3 text-sm font-bold text-white disabled:opacity-40"
             >
               + Agregar
             </button>
@@ -571,7 +571,7 @@ export default function AdminVentas({ productos = [] }) {
                   </button>
                 </div>
 
-                <p className="w-full text-right text-sm font-bold text-blue-400 sm:w-auto">
+                <p className="w-full text-right text-sm font-bold text-cyan-400 sm:w-auto">
                   {precio(precioVenta(producto) * quantity)}
                 </p>
               </div>
@@ -683,7 +683,7 @@ export default function AdminVentas({ productos = [] }) {
                   </div>
 
                   <details className="mt-3 border-t border-slate-800 pt-3">
-                    <summary className="cursor-pointer text-xs font-semibold text-blue-400">
+                    <summary className="cursor-pointer text-xs font-semibold text-cyan-400">
                       Ver detalle ({lineas.length} productos)
                     </summary>
 

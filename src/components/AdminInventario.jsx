@@ -333,7 +333,7 @@ export default function AdminInventario({ productos = [] }) {
         <button
           type="submit"
           disabled={guardando || productos.length === 0}
-          className="w-full rounded-xl bg-blue-600 py-3.5 text-sm font-extrabold text-white hover:bg-blue-700 disabled:opacity-40"
+          className="w-full rounded-xl bg-[#087BFF] py-3.5 text-sm font-extrabold text-white hover:bg-blue-500 disabled:opacity-40"
         >
           {guardando ? "Registrando..." : "Registrar movimiento"}
         </button>
@@ -445,7 +445,7 @@ export default function AdminInventario({ productos = [] }) {
                     </span>
 
                     {m.sale_id && (
-                      <span className="text-blue-400">
+                      <span className="text-cyan-400">
                         Venta #{m.sale_id}
                       </span>
                     )}
