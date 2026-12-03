@@ -48,7 +48,7 @@ img {
 
 /* Espacio reservado para la navegación móvil fija */
 @media (max-width: 1279px) {
-  body {
-    padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+  .vh-public-shell {
+    padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
   }
 }

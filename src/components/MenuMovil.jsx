@@ -5,17 +5,12 @@ import Link from "next/link";
 import {
   FiMenu,
   FiX,
-  FiSearch,
-  FiHome,
-  FiGrid,
   FiCpu,
   FiMonitor,
   FiHeadphones,
 } from "react-icons/fi";
 
 const enlaces = [
-  { href: "/", label: "Inicio", Icon: FiHome },
-  { href: "/catalogo", label: "Catálogo", Icon: FiGrid },
   {
     href: "/catalogo?categoria=Port%C3%A1tiles",
     label: "Portátiles",
@@ -31,7 +26,6 @@ const enlaces = [
     label: "Accesorios",
     Icon: FiHeadphones,
   },
-  { href: "/comparar", label: "Comparar", Icon: FiGrid },
 ];
 
 export default function MenuMovil() {
@@ -73,22 +67,7 @@ export default function MenuMovil() {
             ))}
           </nav>
 
-          <form
-            action="/catalogo"
-            method="GET"
-            onSubmit={cerrar}
-            className="mx-auto mt-4 flex max-w-7xl items-center rounded-xl border border-white/10 bg-white/[0.07] px-3 transition focus-within:border-cyan-400/60"
-          >
-            <FiSearch className="shrink-0 text-slate-400" size={19} />
 
-            <input
-              name="q"
-              type="search"
-              placeholder="Buscar portátiles, monitores..."
-              aria-label="Buscar productos"
-              className="w-full bg-transparent px-3 py-3.5 text-sm text-white outline-none placeholder:text-slate-400"
-            />
-          </form>
 
         </div>
       )}

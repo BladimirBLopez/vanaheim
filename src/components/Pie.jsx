@@ -59,12 +59,8 @@ export default async function Pie() {
               Catálogo
             </Link>
 
-            <Link href="/comparar" className="transition hover:text-cyan-400">
-              Comparar productos
-            </Link>
-
-            <Link href="/carrito" className="transition hover:text-cyan-400">
-              Mi carrito
+            <Link href="/catalogo?oferta=1" className="transition hover:text-cyan-400">
+              Ofertas
             </Link>
           </div>
         </div>

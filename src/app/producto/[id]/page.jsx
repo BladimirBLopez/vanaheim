@@ -24,12 +24,8 @@ import {
   specsLista,
 } from "@/lib/format";
 
-import Cabecera from "@/components/Cabecera";
 import Tarjeta from "@/components/Tarjeta";
-import {
-  BotonComparar,
-  BarraComparar,
-} from "@/components/Comparar";
+import GaleriaProducto from "@/components/GaleriaProducto";
 import { BotonCarrito } from "@/components/Carrito";
 
 export const dynamic = "force-dynamic";
@@ -64,7 +60,7 @@ export default async function Ficha({ params }) {
     Number(p.discount_amount ?? 0) > 0 &&
     precioReferencia > precioActual;
 
-  const agotado = Number(p.stock) <= 0;
+  const agotado = (Number(p.stock) || 0) <= 0;
 
   const descuento =
     Number(p.discount_percent) ||
@@ -90,7 +86,6 @@ export default async function Ficha({ params }) {
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
-      <Cabecera />
 
       <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
 
@@ -113,54 +108,14 @@ export default async function Ficha({ params }) {
           {/* GALERÍA */}
 
           <section>
-            <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 sm:p-10">
-
-              {fs[0] ? (
-                <img
-                  src={fs[0]}
-                  alt={p.name}
-                  fetchPriority="high"
-                  className="h-full w-full object-contain"
-                />
-              ) : (
-                <div className="flex flex-col items-center gap-3 text-slate-300">
-                  <FiPackage size={48} />
-                  <span className="text-sm">
-                    Imagen no disponible
-                  </span>
-                </div>
-              )}
-
-              {oferta && (
-                <span className="absolute left-5 top-5 rounded-full bg-red-500 px-4 py-2 text-xs font-bold text-white">
-                  OFERTA -{descuento}%
-                </span>
-              )}
-
-              {agotado && (
-                <span className="absolute bottom-5 left-5 rounded-full bg-slate-900 px-4 py-2 text-xs font-bold text-white">
-                  AGOTADO
-                </span>
-              )}
-            </div>
-
-            {fs.length > 1 && (
-              <div className="mt-4 grid grid-cols-4 gap-3">
-                {fs.slice(1).map((u, i) => (
-                  <div
-                    key={`${u}-${i}`}
-                    className="flex aspect-square items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white p-2"
-                  >
-                    <img
-                      src={u}
-                      alt={`${p.name} imagen ${i + 2}`}
-                      loading="lazy"
-                      className="h-full w-full object-contain"
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
+            <GaleriaProducto
+              key={p.id}
+              imagenes={fs}
+              nombre={p.name}
+              oferta={oferta}
+              descuento={descuento}
+              agotado={agotado}
+            />
 
             {p.video && (
               <a
@@ -291,7 +246,6 @@ export default async function Ficha({ params }) {
                   </>
                 )}
 
-                <BotonComparar id={p.id} />
 
               </div>
 
@@ -401,7 +355,6 @@ export default async function Ficha({ params }) {
 
       </div>
 
-      <BarraComparar />
     </main>
   );
 }

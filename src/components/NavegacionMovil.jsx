@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import {
   FiHome,
   FiGrid,
-  FiBarChart2,
   FiShoppingBag,
 } from "react-icons/fi";
 
@@ -14,7 +13,6 @@ import { useCarrito } from "./Carrito";
 const enlaces = [
   { href: "/", label: "Inicio", Icon: FiHome },
   { href: "/catalogo", label: "Catálogo", Icon: FiGrid },
-  { href: "/comparar", label: "Comparar", Icon: FiBarChart2 },
   { href: "/carrito", label: "Carrito", Icon: FiShoppingBag },
 ];
 
@@ -31,12 +29,14 @@ export default function NavegacionMovil() {
   return (
     <nav
       aria-label="Navegación principal"
-      className="fixed inset-x-0 bottom-0 z-[60] grid grid-cols-4 border-t border-cyan-400/15 bg-[#06111F]/95 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(2,8,23,0.20)] backdrop-blur-xl xl:hidden"
+      className="fixed inset-x-0 bottom-0 z-[60] grid grid-cols-3 border-t border-cyan-400/15 bg-[#06111F]/95 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(2,8,23,0.20)] backdrop-blur-xl xl:hidden"
     >
       {enlaces.map(({ href, label, Icon }) => {
         const activo = href === "/"
           ? pathname === "/"
-          : pathname.startsWith(href);
+          : pathname.startsWith(href) ||
+              (href === "/catalogo" &&
+               pathname.startsWith("/producto/"));
 
         return (
           <Link

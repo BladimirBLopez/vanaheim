@@ -10,7 +10,6 @@ import {
   FiArrowRight,
   FiMessageCircle,
   FiPackage,
-  FiShield,
   FiAlertCircle,
 } from "react-icons/fi";
 
@@ -138,7 +137,8 @@ export function BotonCarrito({ id, agotado, stock }) {
         className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#087BFF] py-3.5 text-sm font-bold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 active:scale-[0.99]"
       >
         <FiShoppingBag size={17} />
-        Añadir al carrito
+        <span className="sm:hidden">Añadir</span>
+        <span className="hidden sm:inline">Añadir al carrito</span>
       </button>
     );
   }
@@ -182,56 +182,104 @@ export function BotonCarrito({ id, agotado, stock }) {
 }
 
 
+async function consultarProductos(clave) {
+  if (!clave) return {};
+
+  const resultado = await Promise.all(
+    clave.split(",").map(async (id) => {
+      try {
+        const r = await fetch(`/api/productos/${id}`, {
+          cache: "no-store",
+        });
+
+        if (!r.ok) return [id, null];
+
+        return [id, await r.json()];
+      } catch {
+        return [id, null];
+      }
+    })
+  );
+
+  return Object.fromEntries(resultado);
+}
+
 export function PedidoCarrito({ numero }) {
   const c = useCarrito();
 
   const [prods, setProds] = useState({});
   const [cargando, setCargando] = useState(true);
+  const [claveCargada, setClaveCargada] = useState("");
+  const [aviso, setAviso] = useState("");
+  const [verificando, setVerificando] = useState(false);
 
   const clave = c ? Object.keys(c).join(",") : "";
 
   useEffect(() => {
     let activo = true;
+    let secuencia = 0;
 
     async function cargar() {
-      if (!clave) {
-        setProds({});
+      const turno = ++secuencia;
+
+      const datos = await consultarProductos(clave);
+
+      if (activo && turno === secuencia) {
+        setProds(datos);
+        setClaveCargada(clave);
         setCargando(false);
-        return;
       }
+    }
 
-      setCargando(true);
-
-      const resultado = await Promise.all(
-        clave.split(",").map(async (id) => {
-          try {
-            const r = await fetch(`/api/productos/${id}`, {
-              cache: "no-store",
-            });
-
-            if (!r.ok) return [id, null];
-
-            return [id, await r.json()];
-          } catch {
-            return [id, null];
-          }
-        })
-      );
-
-      if (activo) {
-        setProds(Object.fromEntries(resultado));
-        setCargando(false);
+    function actualizarVisible() {
+      if (document.visibilityState === "visible") {
+        cargar();
       }
     }
 
     cargar();
 
+    window.addEventListener("focus", actualizarVisible);
+    document.addEventListener(
+      "visibilitychange", actualizarVisible
+    );
+
     return () => {
       activo = false;
+      window.removeEventListener("focus", actualizarVisible);
+      document.removeEventListener(
+        "visibilitychange", actualizarVisible
+      );
     };
   }, [clave]);
 
-  if (c === null || cargando) {
+  useEffect(() => {
+    if (c === null || cargando || claveCargada !== clave) return;
+
+    const actual = leer();
+    let modificado = false;
+
+    for (const id of Object.keys(actual)) {
+      const p = prods[id];
+      if (!p) continue;
+
+      const stock = Math.max(0, Number(p.stock) || 0);
+
+      if (stock > 0 && actual[id] > stock) {
+        actual[id] = stock;
+        modificado = true;
+      }
+    }
+
+    if (modificado) {
+      guardar(actual);
+      setAviso(
+        "Actualizamos las cantidades según las existencias disponibles."
+      );
+    }
+  }, [c, prods, cargando, clave, claveCargada]);
+
+  if (c === null || cargando || claveCargada !== clave) {
     return (
       <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center">
         <FiShoppingBag className="mx-auto animate-pulse text-blue-600" size={32} />
@@ -287,11 +335,15 @@ export function PedidoCarrito({ numero }) {
     });
 
   const noDisponibles = Object.keys(c).filter(
-    (id) => prods[id] === null
+    (id) => !prods[id]
   );
 
   const total = items.reduce((t, i) => t + i.subtotal, 0);
   const hayAgotados = items.some((i) => i.stock <= 0);
+
+  const unidades = items.reduce(
+    (total, i) => total + i.cantidad, 0
+  );
 
   const mensaje = [
     "Hola, quiero solicitar información sobre estos productos:",
@@ -307,6 +359,52 @@ export function PedidoCarrito({ numero }) {
     "",
     "Quedo atento a la confirmación de disponibilidad. Gracias."
   ].join("\n");
+
+  async function confirmarPedido(e) {
+    e.preventDefault();
+
+    if (verificando || !numero || hayAgotados ||
+        noDisponibles.length || unidades === 0) return;
+
+    setVerificando(true);
+    setAviso("");
+
+    try {
+      const seleccion = leer();
+      const frescos = await consultarProductos(clave);
+
+      if (
+        JSON.stringify(seleccion) !== JSON.stringify(c) ||
+        JSON.stringify(seleccion) !== JSON.stringify(leer())
+      ) {
+        setAviso("Tu carrito cambió. Revisa la selección.");
+        return;
+      }
+
+      const huboCambios = items.some((i) => {
+        const p = frescos[i.id];
+
+        return !p ||
+          (Number(p.stock) || 0) < i.cantidad ||
+          Number(p.effective_price ?? p.price) !==
+          Number(i.p.effective_price ?? i.p.price);
+      });
+
+      setProds(frescos);
+
+      if (huboCambios) {
+        setAviso(
+          "Los precios o existencias cambiaron. Revisa el pedido actualizado antes de enviarlo."
+        );
+        return;
+      }
+
+      window.location.assign(waLink(mensaje, numero));
+
+    } finally {
+      setVerificando(false);
+    }
+  }
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[1fr_350px]">
@@ -330,6 +428,13 @@ export function PedidoCarrito({ numero }) {
             Seguir comprando
           </Link>
         </div>
+
+        {aviso && (
+          <p role="status"
+            className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+            {aviso}
+          </p>
+        )}
 
         {hayAgotados && (
           <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
@@ -376,11 +481,11 @@ export function PedidoCarrito({ numero }) {
           return (
             <article
               key={id}
-              className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center"
+              className="grid grid-cols-[80px_minmax(0,1fr)] items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:grid-cols-[112px_minmax(0,1fr)_auto] sm:items-center sm:p-4"
             >
               <Link
                 href={`/producto/${id}`}
-                className="flex h-28 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-50 sm:h-28 sm:w-28"
+                className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-50 sm:h-28 sm:w-28"
               >
                 {imagen ? (
                   <img
@@ -458,7 +563,7 @@ export function PedidoCarrito({ numero }) {
                 </div>
               </div>
 
-              <div className="text-left sm:text-right">
+              <div className="col-start-2 text-right sm:col-start-auto">
                 <p className="text-[10px] font-semibold uppercase text-slate-400">
                   Subtotal
                 </p>
@@ -485,7 +590,7 @@ export function PedidoCarrito({ numero }) {
         )}
       </section>
 
-      <aside className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:sticky lg:top-24">
+      <aside className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:sticky lg:top-36">
 
         <h2 className="text-lg font-extrabold text-slate-900">
           Resumen del pedido
@@ -494,10 +599,10 @@ export function PedidoCarrito({ numero }) {
         <div className="mt-5 space-y-3 border-b border-slate-100 pb-5">
           <div className="flex justify-between text-sm">
             <span className="text-slate-500">
-              Productos
+              Unidades
             </span>
             <span className="font-semibold text-slate-800">
-              {items.filter((i) => i.cantidad > 0).length}
+              {unidades}
             </span>
           </div>
 
@@ -521,16 +626,17 @@ export function PedidoCarrito({ numero }) {
           </span>
         </div>
 
-        {numero && total > 0 && noDisponibles.length === 0 && !hayAgotados && (
-          <a
-            href={waLink(mensaje, numero)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-4 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700"
+        {numero && unidades > 0 &&
+          noDisponibles.length === 0 && !hayAgotados && (
+          <button
+            type="button"
+            onClick={confirmarPedido}
+            disabled={verificando}
+            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-4 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
           >
             <FiMessageCircle size={19} />
-            Enviar pedido por WhatsApp
-          </a>
+            {verificando ? "Verificando pedido..." : "Solicitar por WhatsApp"}
+          </button>
         )}
 
         {!numero && (
@@ -538,22 +644,6 @@ export function PedidoCarrito({ numero }) {
             El contacto de WhatsApp todavía no está configurado.
           </p>
         )}
-
-        <div className="mt-5 space-y-3 border-t border-slate-100 pt-5">
-          <div className="flex items-start gap-2">
-            <FiShield className="mt-0.5 shrink-0 text-blue-600" />
-            <p className="text-[11px] leading-relaxed text-slate-500">
-              Atención directa y asesoramiento sobre nuestros productos.
-            </p>
-          </div>
-
-          <div className="flex items-start gap-2">
-            <FiPackage className="mt-0.5 shrink-0 text-blue-600" />
-            <p className="text-[11px] leading-relaxed text-slate-500">
-              La disponibilidad y el precio se confirman al gestionar tu solicitud.
-            </p>
-          </div>
-        </div>
 
         <p className="mt-5 rounded-lg bg-slate-50 p-3 text-[10px] leading-relaxed text-slate-500">
           Este carrito genera una solicitud de compra. No reserva productos ni descuenta inventario. La venta se confirma mediante atención por WhatsApp.

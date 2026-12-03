@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { sql } from "@/lib/db";
 import { listarProductos, opcionesFiltros } from "@/lib/queries";
-import Cabecera from "@/components/Cabecera";
 import Tarjeta from "@/components/Tarjeta";
-import { BarraComparar } from "@/components/Comparar";
+import FiltrosCatalogo from "@/components/FiltrosCatalogo";
 import { FiSearch, FiSliders, FiPackage, FiX } from "react-icons/fi";
 
 export const dynamic = "force-dynamic";
@@ -54,7 +53,6 @@ export default async function Catalogo({ searchParams }) {
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
-      <Cabecera />
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
 
@@ -99,39 +97,17 @@ export default async function Catalogo({ searchParams }) {
 
         <div className="grid items-start gap-7 lg:grid-cols-[260px_minmax(0,1fr)]">
 
-          <aside className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="mb-5 flex items-center gap-2">
+          <FiltrosCatalogo>
+            <div className="mb-5 hidden items-center gap-2 lg:flex">
               <FiSliders className="text-blue-600" size={19} />
               <h2 className="font-extrabold">Filtrar productos</h2>
             </div>
 
             <form action="/catalogo" method="GET" className="space-y-4">
 
-              <div>
-                <label className="mb-2 block text-xs font-bold text-slate-500">
-                  BUSCAR PRODUCTO
-                </label>
-                <div className="relative">
-                  <FiSearch className="absolute left-3 top-3.5 text-slate-400" />
-                  <input
-                    name="q"
-                    defaultValue={f.q}
-                    placeholder="Nombre o marca..."
-                    className={`${campo} pl-10`}
-                  />
-                </div>
-              </div>
+              <input type="hidden" name="q" value={f.q} />
 
-              <div>
-                <label className="mb-2 block text-xs font-bold text-slate-500">
-                  CATEGORÍA
-                </label>
-                <Sel
-                  name="categoria"
-                  label="Todas las categorías"
-                  opts={cats.map((c) => c.v)}
-                />
-              </div>
+              <input type="hidden" name="categoria" value={f.categoria} />
 
               <div>
                 <label className="mb-2 block text-xs font-bold text-slate-500">
@@ -229,7 +205,7 @@ export default async function Catalogo({ searchParams }) {
                 <FiX /> Limpiar filtros
               </Link>
             </form>
-          </aside>
+          </FiltrosCatalogo>
 
           <section className="min-w-0">
 
@@ -273,7 +249,6 @@ export default async function Catalogo({ searchParams }) {
         </div>
       </div>
 
-      <BarraComparar />
     </main>
   );
 }

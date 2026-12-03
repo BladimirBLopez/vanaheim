@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { ofertas, masVendidos } from "@/lib/queries";
 import { fotos, precio } from "@/lib/format";
-import Cabecera from "@/components/Cabecera";
 import Tarjeta from "@/components/Tarjeta";
-import { BarraComparar } from "@/components/Comparar";
 
 import {
   FiArrowRight,
@@ -122,9 +120,8 @@ export default async function Home() {
       : 0);
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#F8FAFC] text-slate-900">
+    <main className="min-h-screen overflow-x-clip bg-[#F8FAFC] text-slate-900">
 
-      <Cabecera />
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
@@ -405,7 +402,6 @@ export default async function Home() {
 
       </div>
 
-      <BarraComparar />
 
     </main>
   );
