@@ -99,29 +99,47 @@ export function ContadorCarrito() {
   );
 }
 
-export function BotonCarrito({ id, agotado }) {
+
+export function BotonCarrito({ id, agotado, stock }) {
   const c = useCarrito();
   const cantidad = c?.[id] || 0;
 
-  if (agotado) return null;
+  const tieneLimite =
+    stock !== undefined &&
+    stock !== null &&
+    Number.isFinite(Number(stock));
+
+  const limite = tieneLimite ? Number(stock) : Infinity;
+  const lleno = cantidad >= limite;
+
+  if (agotado || (tieneLimite && limite <= 0)) return null;
 
   return (
     <div className="space-y-2">
       <button
         type="button"
-        onClick={() => poner(id, (leer()[id] || 0) + 1)}
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.99]"
+        disabled={lleno}
+        onClick={() => {
+          const actual = leer()[id] || 0;
+          poner(
+            id,
+            tieneLimite
+              ? Math.min(actual + 1, limite)
+              : actual + 1
+          );
+        }}
+        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1E90FF] py-3.5 text-sm font-bold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
       >
         <FiShoppingBag size={17} />
-        Agregar al carrito
+        {lleno ? "Stock máximo alcanzado" : "Añadir al carrito"}
       </button>
 
       {cantidad > 0 && (
         <Link
           href="/carrito"
-          className="block rounded-xl border border-blue-200 bg-blue-50 py-2 text-center text-xs font-bold text-blue-700 transition hover:bg-blue-100"
+          className="block rounded-xl border border-blue-200 bg-blue-50 py-2.5 text-center text-xs font-bold text-blue-700 transition hover:bg-blue-100"
         >
-          Ver carrito ({cantidad})
+          Ver carrito · {cantidad}
         </Link>
       )}
     </div>
@@ -228,7 +246,7 @@ export function PedidoCarrito({ numero }) {
         p,
         stock,
         cantidad,
-        subtotal: cantidad * Number(p.price),
+        subtotal: cantidad * Number(p.effective_price ?? p.price ?? 0),
       };
     });
 
@@ -246,7 +264,7 @@ export function PedidoCarrito({ numero }) {
       .filter((i) => i.cantidad > 0)
       .map(
         (i) =>
-          `• ${i.cantidad} x ${i.p.name}\n  Precio: ${precio(i.p.price)} c/u\n  Subtotal: ${precio(i.subtotal)}`
+          `• ${i.cantidad} x ${i.p.name}\n  Precio: ${precio(i.p.effective_price ?? i.p.price)} c/u\n  Subtotal: ${precio(i.subtotal)}`
       ),
     "",
     `TOTAL REFERENCIAL: ${precio(total)}`,
@@ -352,7 +370,7 @@ export function PedidoCarrito({ numero }) {
                 </Link>
 
                 <p className="mt-2 text-sm font-bold text-slate-700">
-                  {precio(p.price)}
+                  {precio(p.effective_price ?? p.price)}
                 </p>
 
                 {stock > 0 ? (
@@ -409,7 +427,7 @@ export function PedidoCarrito({ numero }) {
                   Subtotal
                 </p>
                 <p className="mt-1 text-base font-extrabold text-slate-900">
-                  {precio(cantidad * Number(p.price))}
+                  {precio(cantidad * Number(p.effective_price ?? p.price ?? 0))}
                 </p>
               </div>
             </article>

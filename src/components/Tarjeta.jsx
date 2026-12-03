@@ -6,16 +6,33 @@ import { precio, fotos, pantalla } from "@/lib/format";
 
 export default function Tarjeta({ p }) {
   const f = fotos(p.img)[0];
-  const oferta = p.old_price && Number(p.old_price) > Number(p.price);
-  const agotado = p.stock != null && p.stock <= 0;
-  const descuento = oferta
-    ? Math.round((1 - Number(p.price) / Number(p.old_price)) * 100)
-    : 0;
+  const precioActual = Number(
+    p.effective_price ?? p.price ?? 0
+  );
+
+  const precioReferencia = Number(
+    p.discount_reference_price ?? p.old_price ?? 0
+  );
+
+  const oferta =
+    Boolean(p.discount_source) &&
+    Number(p.discount_amount ?? 0) > 0 &&
+    precioReferencia > precioActual;
+
+  const agotado = p.stock != null && Number(p.stock) <= 0;
+
+  const descuento =
+    Number(p.discount_percent) ||
+    (oferta
+      ? Math.round(
+          ((precioReferencia - precioActual) / precioReferencia) * 100
+        )
+      : 0);
 
   return (
-    <article className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-slate-200/60">
+    <article className="group flex min-w-0 flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-slate-200/60">
       <Link href={`/producto/${p.id}`} className="block">
-        <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-slate-50 p-4">
+        <div className="relative flex aspect-[5/4] items-center justify-center overflow-hidden bg-slate-50 p-4">
           {f ? (
             <img
               src={f}
@@ -61,11 +78,11 @@ export default function Tarjeta({ p }) {
 
           <div className="mt-3 flex flex-wrap items-baseline gap-2">
             <span className="text-lg font-extrabold tracking-tight text-slate-900">
-              {precio(p.price)}
+              {precio(precioActual)}
             </span>
             {oferta && (
               <span className="text-xs text-slate-400 line-through">
-                {precio(p.old_price)}
+                {precio(precioReferencia)}
               </span>
             )}
           </div>
@@ -73,7 +90,7 @@ export default function Tarjeta({ p }) {
       </Link>
 
       <div className="mt-auto space-y-2 px-4 pb-4 pt-2">
-        <BotonCarrito id={p.id} agotado={agotado} />
+        <BotonCarrito id={p.id} agotado={agotado} stock={p.stock} />
         <BotonComparar id={p.id} />
       </div>
     </article>

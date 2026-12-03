@@ -40,7 +40,7 @@ export default function MenuMovil() {
   const cerrar = () => setAbierto(false);
 
   return (
-    <div className="2xl:hidden">
+    <div className="xl:hidden">
 
       <button
         type="button"
@@ -56,10 +56,10 @@ export default function MenuMovil() {
       {abierto && (
         <div
           id="vanaheim-menu-movil"
-          className="absolute left-0 right-0 top-full z-50 border-t border-cyan-400/15 bg-[#06111F] px-4 pb-5 pt-4 shadow-xl shadow-black/30 sm:px-6"
+          className="absolute left-0 right-0 top-full z-50 border-t border-white/10 bg-[#0B1220] px-4 pb-5 pt-4 shadow-2xl shadow-black/40 sm:px-6"
         >
 
-          <nav className="mx-auto grid max-w-7xl grid-cols-2 gap-2">
+          <nav className="mx-auto grid max-w-7xl grid-cols-1 gap-2 sm:grid-cols-2">
             {enlaces.map(({ href, label, Icon }) => (
               <Link
                 key={href}

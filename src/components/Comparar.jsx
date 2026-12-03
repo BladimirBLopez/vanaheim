@@ -3,7 +3,17 @@ import { useEffect, useState } from "react";
 
 const K = "vh_cmp";
 const leer = () => {
-  try { return JSON.parse(localStorage.getItem(K) || "[]"); } catch { return []; }
+  try {
+    const valor = JSON.parse(localStorage.getItem(K) || "[]");
+
+    return Array.isArray(valor)
+      ? [...new Set(
+          valor.map(String).filter((x) => /^\d+$/.test(x))
+        )].slice(-4)
+      : [];
+  } catch {
+    return [];
+  }
 };
 const guardar = (a) => {
   try { localStorage.setItem(K, JSON.stringify(a)); } catch {}
@@ -15,7 +25,12 @@ function useIds() {
     const f = () => setIds(leer());
     f();
     window.addEventListener("vh_cmp", f);
-    return () => window.removeEventListener("vh_cmp", f);
+    window.addEventListener("storage", f);
+
+    return () => {
+      window.removeEventListener("vh_cmp", f);
+      window.removeEventListener("storage", f);
+    };
   }, []);
   return ids;
 }
@@ -28,7 +43,11 @@ export function BotonComparar({ id }) {
     <button
       type="button"
       onClick={() => guardar(on ? ids.filter((x) => x !== s) : [...ids, s].slice(-4))}
-      className={`w-full rounded-lg py-1.5 text-xs border ${on ? "bg-sky-600 border-sky-600" : "border-slate-600 text-slate-300"}`}
+      className={`w-full rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
+        on
+          ? "border-blue-600 bg-blue-600 text-white"
+          : "border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:text-blue-700"
+      }`}
     >
       {on ? "✓ Comparando" : "Comparar"}
     </button>
@@ -39,11 +58,11 @@ export function BarraComparar() {
   const ids = useIds();
   if (!ids.length) return null;
   return (
-    <div className="fixed bottom-0 inset-x-0 bg-slate-900 border-t border-slate-700 p-3 flex items-center justify-between gap-3 text-sm">
+    <div className="fixed bottom-0 inset-x-0 z-40 flex items-center justify-between gap-3 border-t border-slate-200 bg-white/95 p-3 text-sm text-slate-900 shadow-[0_-12px_35px_rgba(15,23,42,0.12)] backdrop-blur-xl sm:px-6">
       <span>{ids.length} para comparar</span>
       <div className="flex gap-2">
-        <button type="button" onClick={() => guardar([])} className="px-3 py-1.5 rounded-lg border border-slate-600">Vaciar</button>
-        <a href={`/comparar?ids=${ids.join(",")}`} className="px-3 py-1.5 rounded-lg bg-sky-600 font-semibold">Comparar</a>
+        <button type="button" onClick={() => guardar([])} className="rounded-xl border border-slate-200 px-4 py-2 font-semibold text-slate-600 transition hover:bg-slate-100">Vaciar</button>
+        <a href={`/comparar?ids=${ids.join(",")}`} className="rounded-xl bg-[#1E90FF] px-4 py-2 font-bold text-white transition hover:bg-blue-700">Comparar</a>
       </div>
     </div>
   );

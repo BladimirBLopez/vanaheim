@@ -51,20 +51,31 @@ export default async function Ficha({ params }) {
   const fs = fotos(p.img);
   const specs = specsLista(p.specs);
 
+  const precioActual = Number(
+    p.effective_price ?? p.price ?? 0
+  );
+
+  const precioReferencia = Number(
+    p.discount_reference_price ?? p.old_price ?? 0
+  );
+
   const oferta =
-    p.old_price != null &&
-    Number(p.old_price) > Number(p.price);
+    Boolean(p.discount_source) &&
+    Number(p.discount_amount ?? 0) > 0 &&
+    precioReferencia > precioActual;
 
   const agotado = Number(p.stock) <= 0;
 
-  const descuento = oferta
-    ? Math.round(
-        (1 - Number(p.price) / Number(p.old_price)) * 100
-      )
-    : 0;
+  const descuento =
+    Number(p.discount_percent) ||
+    (oferta
+      ? Math.round(
+          ((precioReferencia - precioActual) / precioReferencia) * 100
+        )
+      : 0);
 
   const ahorro = oferta
-    ? Number(p.old_price) - Number(p.price)
+    ? precioReferencia - precioActual
     : 0;
 
   const datos = [
@@ -75,7 +86,7 @@ export default async function Ficha({ params }) {
   ].filter(([, v]) => v);
 
   const mensaje =
-    `Hola, me interesa: ${p.name} (${precio(p.price)}). ¿Me pueden brindar más información?`;
+    `Hola, me interesa: ${p.name} (${precio(precioActual)}). ¿Me pueden brindar más información?`;
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
@@ -194,12 +205,12 @@ export default async function Ficha({ params }) {
 
                 <div className="flex flex-wrap items-baseline gap-3">
                   <span className="text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">
-                    {precio(p.price)}
+                    {precio(precioActual)}
                   </span>
 
                   {oferta && (
                     <span className="text-base text-slate-400 line-through">
-                      {precio(p.old_price)}
+                      {precio(precioReferencia)}
                     </span>
                   )}
                 </div>
@@ -263,6 +274,7 @@ export default async function Ficha({ params }) {
                     <BotonCarrito
                       id={p.id}
                       agotado={agotado}
+                      stock={p.stock}
                     />
 
                     {cfg.whatsapp && (
