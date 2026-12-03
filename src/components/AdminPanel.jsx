@@ -9,7 +9,7 @@ const VACIO = {
   name: "", category: "", brand: "", ram: "", cpu: "", inches: "",
   price: "", old_price: "", stock: "0", img: "", video: "", warranty: "", specs: "",
 };
-const inp = "w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm";
+const inp = "w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/30";
 const hdr = { "Content-Type": "application/json" };
 
 function Campo({ label, children }) {
@@ -117,7 +117,7 @@ function Form({ inicial, categorias, cerrar }) {
       {msg && <p className="text-sm text-red-400">{msg}</p>}
       <div className="flex gap-2">
         <button type="button" onClick={cerrar} className="flex-1 rounded-lg border border-slate-600 py-2">Cancelar</button>
-        <button disabled={busy} className="flex-1 rounded-lg bg-sky-600 py-2 font-semibold disabled:opacity-50">
+        <button disabled={busy} className="flex-1 rounded-lg bg-[#087BFF] py-2 font-semibold hover:bg-blue-500 disabled:opacity-50">
           {busy ? "Espera..." : "Guardar"}
         </button>
       </div>
@@ -165,7 +165,7 @@ function DatosNegocio({ inicial }) {
             </Campo>
           ))}
           {msg && <p className="text-sm text-slate-300">{msg}</p>}
-          <button disabled={busy} className="w-full rounded-lg bg-sky-600 py-2 font-semibold disabled:opacity-50">
+          <button disabled={busy} className="w-full rounded-lg bg-[#087BFF] py-2 font-semibold hover:bg-blue-500 disabled:opacity-50">
             {busy ? "Espera..." : "Guardar datos"}
           </button>
         </form>
@@ -226,7 +226,7 @@ export default function AdminPanel({ productos, categorias, config }) {
 
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-blue-400">
+          <p className="text-xs font-bold uppercase tracking-widest text-cyan-400">
             VANAHEIM TECH
           </p>
           <h1 className="mt-1 text-2xl font-black text-white">
@@ -246,7 +246,22 @@ export default function AdminPanel({ productos, categorias, config }) {
         </button>
       </header>
 
-      <nav className="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+      <div className="grid grid-cols-3 gap-3">
+        <div className="rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 to-[#0A1B33] p-4">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-cyan-400">Productos</p>
+          <p className="mt-1 text-2xl font-black text-white">{productos.length}</p>
+        </div>
+        <div className="rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 to-[#0A1B33] p-4">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-amber-400">Stock bajo</p>
+          <p className="mt-1 text-2xl font-black text-white">{bajos.filter((p) => p.stock > 0).length}</p>
+        </div>
+        <div className="rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 to-[#0A1B33] p-4">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-red-400">Agotados</p>
+          <p className="mt-1 text-2xl font-black text-white">{productos.filter((p) => p.stock <= 0).length}</p>
+        </div>
+      </div>
+
+      <nav className="-mx-1 flex gap-2 overflow-x-auto border-b border-slate-800 px-1 pb-3 [scrollbar-width:none]">
         {secciones.map((s) => (
           <button
             key={s.id}
@@ -256,9 +271,9 @@ export default function AdminPanel({ productos, categorias, config }) {
               setErr("");
             }}
             aria-pressed={seccion === s.id}
-            className={`rounded-xl px-4 py-2.5 text-sm font-bold transition ${
+            className={`shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-bold transition ${
               seccion === s.id
-                ? "bg-blue-600 text-white"
+                ? "bg-[#087BFF] text-white shadow-lg shadow-blue-500/20"
                 : "border border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white"
             }`}
           >
@@ -315,7 +330,7 @@ export default function AdminPanel({ productos, categorias, config }) {
             <button
               type="button"
               onClick={() => setEd({})}
-              className="rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white hover:bg-blue-700"
+              className="rounded-xl bg-[#087BFF] px-4 py-3 text-sm font-bold text-white shadow-lg shadow-blue-500/20 hover:bg-blue-500"
             >
               + Nuevo producto
             </button>
@@ -347,7 +362,7 @@ export default function AdminPanel({ productos, categorias, config }) {
             {productos.map((p) => (
               <li
                 key={p.id}
-                className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-900 p-3"
+                className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/80 p-3 transition hover:border-cyan-500/40"
               >
                 {fotos(p.img)[0] ? (
                   <img
