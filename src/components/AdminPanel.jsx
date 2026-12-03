@@ -1,9 +1,11 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { precio, fotos } from "@/lib/format";
 import AdminVentas from "@/components/AdminVentas";
 import AdminPromociones from "@/components/AdminPromociones";
 import AdminInventario from "@/components/AdminInventario";
+import { FiSearch, FiBell, FiAlertTriangle, FiChevronDown, FiLogOut, FiExternalLink } from "react-icons/fi";
+import { Toaster, toast } from "sonner";
 
 const VACIO = {
   name: "", category: "", brand: "", ram: "", cpu: "", inches: "",
@@ -178,6 +180,11 @@ export default function AdminPanel({ productos, categorias, config }) {
   const [ed, setEd] = useState(null);
   const [err, setErr] = useState("");
   const [seccion, setSeccion] = useState("productos");
+  const [q, setQ] = useState("");
+  const [menu, setMenu] = useState(null);
+  useEffect(() => {
+    if (err) toast.error(err);
+  }, [err]);
 
   const bajos = productos
     .filter((p) => p.stock <= 3)
@@ -213,6 +220,28 @@ export default function AdminPanel({ productos, categorias, config }) {
     );
   }
 
+  const TITULOS = {
+    productos: ["Productos", "Catálogo y precios de la tienda"],
+    inventario: ["Inventario", "Existencias y movimientos de stock"],
+    ventas: ["Ventas", "Caja y registro de ventas"],
+    promociones: ["Promociones", "Ofertas y descuentos activos"],
+    configuracion: ["Configuración", "Datos generales del negocio"],
+  };
+  const buscador = (
+    <div className="relative">
+      <FiSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+      <input
+        type="search"
+        value={q}
+        onChange={(e) => {
+          setQ(e.target.value);
+          if (e.target.value) setSeccion("productos");
+        }}
+        placeholder="Buscar producto, marca o categoría"
+        className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-9 pr-3 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/30"
+      />
+    </div>
+  );
   const ICONOS = {
     productos: "M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9",
     inventario: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
@@ -255,29 +284,89 @@ export default function AdminPanel({ productos, categorias, config }) {
       </aside>
       <div className="min-w-0 flex-1 space-y-6 pb-24 lg:pb-0">
 
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-cyan-400">
-            VANAHEIM TECH
-          </p>
-          <h1 className="mt-1 text-2xl font-black text-white">
-            Administración
-          </h1>
-          <p className="mt-1 text-xs text-slate-400">
-            Gestión comercial y operativa de la tienda.
-          </p>
-        </div>
+      {menu && <div className="fixed inset-0 z-20" onClick={() => setMenu(null)} />}
+      <header className="sticky top-2 z-30 rounded-2xl border border-slate-800 bg-slate-950/90 px-4 py-3 shadow-lg shadow-black/20 backdrop-blur">
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[10px] font-bold uppercase tracking-widest text-slate-500">
+              Vanaheim Tech <span className="text-slate-700">/</span> Administración <span className="text-slate-700">/</span> <span className="text-cyan-400">{TITULOS[seccion][0]}</span>
+            </p>
+            <h1 className="truncate text-lg font-black text-white sm:text-xl">{TITULOS[seccion][0]}</h1>
+            <p className="hidden truncate text-xs text-slate-400 sm:block">{TITULOS[seccion][1]}</p>
+          </div>
 
-        <button
-          type="button"
-          onClick={salir}
-          className="rounded-xl border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-slate-800"
-        >
-          Cerrar sesión
-        </button>
+          <div className="hidden w-64 md:block lg:w-80">{buscador}</div>
+
+          <div className="relative">
+            <button
+              type="button"
+              aria-label="Notificaciones"
+              onClick={() => setMenu(menu === "notif" ? null : "notif")}
+              className="relative rounded-xl border border-slate-700 p-2.5 text-slate-300 hover:bg-slate-800 hover:text-white"
+            >
+              <FiBell className="h-5 w-5" />
+              {bajos.length > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-black text-white">
+                  {bajos.length > 9 ? "9+" : bajos.length}
+                </span>
+              )}
+            </button>
+            {menu === "notif" && (
+              <div className="absolute right-0 top-full z-40 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl shadow-black/40">
+                <div className="border-b border-slate-800 px-4 py-3 text-sm font-bold text-white">Notificaciones</div>
+                {bajos.length === 0 ? (
+                  <p className="px-4 py-6 text-center text-sm text-slate-400">Todo en orden, sin alertas.</p>
+                ) : (
+                  <ul className="max-h-80 divide-y divide-slate-800 overflow-y-auto">
+                    {bajos.slice(0, 8).map((p) => (
+                      <li key={p.id}>
+                        <button
+                          type="button"
+                          onClick={() => { setSeccion("inventario"); setMenu(null); }}
+                          className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-slate-800"
+                        >
+                          <FiAlertTriangle className={`mt-0.5 h-4 w-4 shrink-0 ${p.stock <= 0 ? "text-red-400" : "text-amber-400"}`} />
+                          <span className="min-w-0">
+                            <span className="block truncate text-sm font-semibold text-white">{p.name}</span>
+                            <span className="block text-xs text-slate-400">
+                              {p.stock <= 0 ? "Agotado" : `Quedan ${p.stock} unidades`}
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="relative">
+            <button
+              type="button"
+              aria-label="Menú de usuario"
+              onClick={() => setMenu(menu === "user" ? null : "user")}
+              className="flex items-center gap-1.5 rounded-xl border border-slate-700 py-1.5 pl-1.5 pr-2 hover:bg-slate-800"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#087BFF] to-cyan-400 text-sm font-black text-white">A</span>
+              <FiChevronDown className="h-4 w-4 text-slate-400" />
+            </button>
+            {menu === "user" && (
+              <div className="absolute right-0 top-full z-40 mt-2 w-52 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 p-1.5 shadow-2xl shadow-black/40">
+                <a href="/" target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white">
+                  <FiExternalLink className="h-4 w-4" /> Ver tienda
+                </a>
+                <button type="button" onClick={salir} className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-red-400 hover:bg-red-950/50">
+                  <FiLogOut className="h-4 w-4" /> Cerrar sesión
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="mt-3 md:hidden">{buscador}</div>
       </header>
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className={`grid grid-cols-3 gap-3 ${seccion === "productos" || seccion === "inventario" ? "" : "hidden"}`}>
         <div className="rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 to-[#0A1B33] p-4">
           <p className="text-[10px] font-bold uppercase tracking-widest text-cyan-400">Productos</p>
           <p className="mt-1 text-2xl font-black text-white">{productos.length}</p>
@@ -309,11 +398,7 @@ export default function AdminPanel({ productos, categorias, config }) {
         ))}
       </nav>
 
-      {err && (
-        <p className="rounded-xl border border-red-800 bg-red-950/40 p-3 text-sm text-red-300">
-          {err}
-        </p>
-      )}
+      
 
       {seccion === "inventario" && (
         <AdminInventario productos={productos} />
@@ -381,7 +466,7 @@ export default function AdminPanel({ productos, categorias, config }) {
           </p>
 
           <ul className="space-y-3">
-            {productos.map((p) => (
+            {productos.filter((p) => !q.trim() || `${p.name} ${p.brand || ""} ${p.category || ""}`.toLowerCase().includes(q.trim().toLowerCase())).map((p) => (
               <li
                 key={p.id}
                 className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/80 p-3 transition hover:border-cyan-500/40"
@@ -432,6 +517,7 @@ export default function AdminPanel({ productos, categorias, config }) {
           </ul>
         </section>
       )}
+        <Toaster richColors theme="dark" position="top-right" />
       </div>
     </div>
   );
