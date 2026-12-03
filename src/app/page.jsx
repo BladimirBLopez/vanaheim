@@ -136,9 +136,9 @@ export default async function Home() {
             <div className="relative z-10 max-w-xl">
 
               <h1 className="max-w-xl text-[30px] font-black leading-[1.05] tracking-tight sm:text-5xl lg:text-[58px]">
-                Tecnología que conecta{" "}
+                Laptops, monitores y accesorios{" "}
                 <span className="text-cyan-400">
-                  tu futuro.
+                  con garantía.
                 </span>
               </h1>
 
@@ -171,11 +171,13 @@ export default async function Home() {
 
             <div className="relative flex flex-col items-center justify-center sm:min-h-[390px] lg:min-h-[480px]">
 
+              <div aria-hidden="true" className="vh-glow" />
+
               {imagen ? (
                 <Link
                   href={`/producto/${destacada.id}`}
                   aria-label={`Ver ${destacada.name}`}
-                  className="flex w-full items-center justify-center"
+                  className="relative z-10 flex w-full items-center justify-center"
                 >
                   <img
                     src={imagen}
@@ -194,7 +196,7 @@ export default async function Home() {
               {/* PRECIO Y OFERTA */}
 
               {destacada && (
-                <div className="relative z-10 mt-2 w-full max-w-[390px] rounded-2xl border border-white/15 bg-[#06111F] px-4 py-2.5 sm:px-5 sm:py-4">
+                <div className="relative z-10 mt-2 w-full max-w-[390px] rounded-2xl border border-white/10 bg-white/5 px-4 py-2.5 backdrop-blur-md sm:px-5 sm:py-4">
 
                   <div className="flex items-center justify-between gap-4">
 
@@ -237,7 +239,7 @@ export default async function Home() {
                     <Link
                       href={`/producto/${destacada.id}`}
                       aria-label="Ver producto destacado"
-                      className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#087BFF] text-white transition hover:bg-cyan-500 sm:flex"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#087BFF] text-white transition hover:bg-cyan-500"
                     >
                       <FiArrowRight size={19} />
                     </Link>
