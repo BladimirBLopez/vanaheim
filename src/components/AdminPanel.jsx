@@ -4,7 +4,7 @@ import { precio, fotos } from "@/lib/format";
 import AdminVentas from "@/components/AdminVentas";
 import AdminPromociones from "@/components/AdminPromociones";
 import AdminInventario from "@/components/AdminInventario";
-import { FiSearch, FiBell, FiAlertTriangle, FiChevronDown, FiLogOut, FiExternalLink } from "react-icons/fi";
+import { FiSearch, FiBell, FiAlertTriangle, FiChevronDown, FiLogOut, FiExternalLink, FiShoppingBag, FiClock } from "react-icons/fi";
 import { Toaster, toast } from "sonner";
 
 const VACIO = {
@@ -190,6 +190,49 @@ export default function AdminPanel({ productos, categorias, config }) {
     .filter((p) => p.stock <= 3)
     .sort((a, b) => a.stock - b.stock);
 
+  const [ventasHoy, setVentasHoy] = useState({ n: 0, total: 0 });
+  const [porVencer, setPorVencer] = useState([]);
+
+  useEffect(() => {
+    let vivo = true;
+    async function cargarAvisos() {
+      try {
+        const [rv, rp] = await Promise.all([
+          fetch("/api/admin/ventas", { cache: "no-store" }),
+          fetch("/api/admin/promociones", { cache: "no-store" }),
+        ]);
+        const dv = await rv.json().catch(() => ({}));
+        const dp = await rp.json().catch(() => ({}));
+        if (!vivo) return;
+        const dia = (x) =>
+          new Date(x).toLocaleDateString("en-CA", { timeZone: "America/La_Paz" });
+        const hoy = dia(Date.now());
+        const deHoy = (dv.ventas || []).filter((v) => dia(v.created_at) === hoy);
+        setVentasHoy({
+          n: deHoy.length,
+          total: deHoy.reduce((s, v) => s + (Number(v.total) || 0), 0),
+        });
+        const ahora = Date.now();
+        setPorVencer(
+          (dp.promociones || [])
+            .filter(
+              (p) =>
+                p.status === "vigente" &&
+                p.ends_at &&
+                new Date(p.ends_at).getTime() - ahora <= 48 * 3600 * 1000
+            )
+            .sort((x, y) => new Date(x.ends_at) - new Date(y.ends_at))
+        );
+      } catch {}
+    }
+    cargarAvisos();
+    return () => {
+      vivo = false;
+    };
+  }, [seccion]);
+
+  const totalAvisos = bajos.length + (ventasHoy.n > 0 ? 1 : 0) + porVencer.length;
+
   async function borrar(p) {
     if (!confirm(`¿Borrar "${p.name}"?`)) return;
 
@@ -305,19 +348,58 @@ export default function AdminPanel({ productos, categorias, config }) {
               className="relative rounded-xl border border-slate-700 p-2.5 text-slate-300 hover:bg-slate-800 hover:text-white"
             >
               <FiBell className="h-5 w-5" />
-              {bajos.length > 0 && (
+              {totalAvisos > 0 && (
                 <span className="absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-black text-white">
-                  {bajos.length > 9 ? "9+" : bajos.length}
+                  {totalAvisos > 9 ? "9+" : totalAvisos}
                 </span>
               )}
             </button>
             {menu === "notif" && (
               <div className="absolute right-0 top-full z-40 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl shadow-black/40">
                 <div className="border-b border-slate-800 px-4 py-3 text-sm font-bold text-white">Notificaciones</div>
-                {bajos.length === 0 ? (
+                {totalAvisos === 0 ? (
                   <p className="px-4 py-6 text-center text-sm text-slate-400">Todo en orden, sin alertas.</p>
                 ) : (
                   <ul className="max-h-80 divide-y divide-slate-800 overflow-y-auto">
+                    {ventasHoy.n > 0 && (
+                      <li>
+                        <button
+                          type="button"
+                          onClick={() => { setSeccion("ventas"); setMenu(null); }}
+                          className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-slate-800"
+                        >
+                          <FiShoppingBag className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                          <span className="min-w-0">
+                            <span className="block text-sm font-semibold text-white">
+                              {ventasHoy.n} {ventasHoy.n === 1 ? "venta hoy" : "ventas hoy"}
+                            </span>
+                            <span className="block text-xs text-slate-400">
+                              Total: Bs {ventasHoy.total.toFixed(2)}
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    )}
+                    {porVencer.map((p) => {
+                      const h = Math.max(1, Math.ceil((new Date(p.ends_at).getTime() - Date.now()) / 3600000));
+                      return (
+                        <li key={"promo-" + p.id}>
+                          <button
+                            type="button"
+                            onClick={() => { setSeccion("promociones"); setMenu(null); }}
+                            className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-slate-800"
+                          >
+                            <FiClock className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400" />
+                            <span className="min-w-0">
+                              <span className="block truncate text-sm font-semibold text-white">{p.name}</span>
+                              <span className="block text-xs text-slate-400">
+                                {h >= 24 ? `Vence en ${Math.ceil(h / 24)} d` : `Vence en ${h} h`}
+                              </span>
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
                     {bajos.slice(0, 8).map((p) => (
                       <li key={p.id}>
                         <button
