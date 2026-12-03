@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import NavegacionMovil from "./NavegacionMovil";
 
-export default function MarcoTienda({ children, cabecera, pie }) {
+export default function MarcoTienda({ children, cabecera, pie, flotante }) {
   const ruta = usePathname() || "/";
 
   if (ruta === "/admin" || ruta.startsWith("/admin/")) {
@@ -16,6 +16,7 @@ export default function MarcoTienda({ children, cabecera, pie }) {
       {children}
       {pie}
       <NavegacionMovil />
+      {flotante}
     </div>
   );
 }

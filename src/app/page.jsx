@@ -129,24 +129,24 @@ export default async function Home() {
 
         <section className="relative isolate left-1/2 w-screen -translate-x-1/2 overflow-hidden bg-[#06111F] text-white">
 
-          <div className="mx-auto grid w-full max-w-7xl items-center gap-5 px-5 py-7 sm:gap-8 sm:px-8 sm:py-10 lg:min-h-[540px] lg:grid-cols-[0.9fr_1.1fr] lg:gap-10 lg:px-14 lg:py-12">
+          <div className="mx-auto grid w-full max-w-7xl items-center gap-3 px-5 py-5 sm:gap-8 sm:px-8 sm:py-10 lg:min-h-[540px] lg:grid-cols-[0.9fr_1.1fr] lg:gap-10 lg:px-14 lg:py-12">
 
             {/* MENSAJE PRINCIPAL */}
 
             <div className="relative z-10 max-w-xl">
 
-              <h1 className="max-w-xl text-[34px] font-black leading-[1.02] tracking-tight sm:text-5xl lg:text-[58px]">
+              <h1 className="max-w-xl text-[30px] font-black leading-[1.05] tracking-tight sm:text-5xl lg:text-[58px]">
                 Tecnología que conecta{" "}
                 <span className="text-cyan-400">
                   tu futuro.
                 </span>
               </h1>
 
-              <p className="mt-4 max-w-md text-sm leading-6 text-slate-300 sm:text-base sm:leading-7">
+              <p className="mt-3 max-w-md text-sm leading-6 text-slate-300 sm:text-base sm:leading-7">
                 Portátiles, monitores y accesorios para trabajar, estudiar y crear.
               </p>
 
-              <div className="mt-6 flex flex-wrap gap-3">
+              <div className="mt-4 flex flex-wrap gap-3 sm:mt-6">
 
                 <Link
                   href="/catalogo"
@@ -169,7 +169,7 @@ export default async function Home() {
 
             {/* MONITOR PROTAGONISTA */}
 
-            <div className="relative flex min-h-[250px] flex-col items-center justify-center pt-1 sm:min-h-[390px] lg:min-h-[480px]">
+            <div className="relative flex flex-col items-center justify-center sm:min-h-[390px] lg:min-h-[480px]">
 
               {imagen ? (
                 <Link
@@ -181,7 +181,7 @@ export default async function Home() {
                     src={imagen}
                     alt={destacada.name}
                     fetchPriority="high"
-                    className="block max-h-[245px] w-full max-w-[500px] object-contain sm:max-h-[360px] lg:max-h-[420px]"
+                    className="block max-h-[24svh] w-full max-w-[500px] object-contain sm:max-h-[360px] lg:max-h-[420px]"
                   />
                 </Link>
               ) : (
@@ -194,7 +194,7 @@ export default async function Home() {
               {/* PRECIO Y OFERTA */}
 
               {destacada && (
-                <div className="relative z-10 mt-2 w-full max-w-[390px] rounded-2xl border border-white/15 bg-[#06111F] px-4 py-3 sm:px-5 sm:py-4">
+                <div className="relative z-10 mt-2 w-full max-w-[390px] rounded-2xl border border-white/15 bg-[#06111F] px-4 py-2.5 sm:px-5 sm:py-4">
 
                   <div className="flex items-center justify-between gap-4">
 
@@ -237,7 +237,7 @@ export default async function Home() {
                     <Link
                       href={`/producto/${destacada.id}`}
                       aria-label="Ver producto destacado"
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#087BFF] text-white transition hover:bg-cyan-500"
+                      className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#087BFF] text-white transition hover:bg-cyan-500 sm:flex"
                     >
                       <FiArrowRight size={19} />
                     </Link>
@@ -253,13 +253,13 @@ export default async function Home() {
 
           {/* CONFIANZA Y SERVICIO */}
 
-          <div className="mx-auto grid max-w-3xl grid-cols-2 gap-4 border-t border-white/10 px-5 py-5 sm:gap-10 sm:px-8 sm:py-6">
+          <div className="mx-auto grid max-w-3xl grid-cols-2 gap-4 border-t border-white/10 px-5 py-3 sm:gap-10 sm:px-8 sm:py-6">
 
             <div className="flex items-center gap-3">
               <FiShield className="shrink-0 text-cyan-400" size={22} />
               <div>
                 <p className="text-xs font-bold text-white">Garantía</p>
-                <p className="mt-1 text-[10px] text-slate-400">
+                <p className="mt-1 hidden text-[10px] text-slate-400 sm:block">
                   Productos con respaldo
                 </p>
               </div>
@@ -269,7 +269,7 @@ export default async function Home() {
               <FiMessageCircle className="shrink-0 text-cyan-400" size={22} />
               <div>
                 <p className="text-xs font-bold text-white">Asesoramiento</p>
-                <p className="mt-1 text-[10px] text-slate-400">
+                <p className="mt-1 hidden text-[10px] text-slate-400 sm:block">
                   Atención por WhatsApp
                 </p>
               </div>
