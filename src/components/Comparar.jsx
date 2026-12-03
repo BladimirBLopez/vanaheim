@@ -58,7 +58,7 @@ export function BarraComparar() {
   const ids = useIds();
   if (!ids.length) return null;
   return (
-    <div className="fixed bottom-0 inset-x-0 z-40 flex items-center justify-between gap-3 border-t border-slate-200 bg-white/95 p-3 text-sm text-slate-900 shadow-[0_-12px_35px_rgba(15,23,42,0.12)] backdrop-blur-xl sm:px-6">
+    <div className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] xl:bottom-0 inset-x-0 z-40 flex items-center justify-between gap-3 border-t border-slate-200 bg-white/95 p-3 text-sm text-slate-900 shadow-[0_-12px_35px_rgba(15,23,42,0.12)] backdrop-blur-xl sm:px-6">
       <span>{ids.length} para comparar</span>
       <div className="flex gap-2">
         <button type="button" onClick={() => guardar([])} className="rounded-xl border border-slate-200 px-4 py-2 font-semibold text-slate-600 transition hover:bg-slate-100">Vaciar</button>

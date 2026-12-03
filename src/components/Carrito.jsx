@@ -51,7 +51,7 @@ const poner = (id, cantidad) => {
   guardar(c);
 };
 
-function useCarrito() {
+export function useCarrito() {
   const [c, setC] = useState(null);
 
   useEffect(() => {
@@ -100,6 +100,7 @@ export function ContadorCarrito() {
 }
 
 
+
 export function BotonCarrito({ id, agotado, stock }) {
   const c = useCarrito();
   const cantidad = c?.[id] || 0;
@@ -109,42 +110,77 @@ export function BotonCarrito({ id, agotado, stock }) {
     stock !== null &&
     Number.isFinite(Number(stock));
 
-  const limite = tieneLimite ? Number(stock) : Infinity;
-  const lleno = cantidad >= limite;
+  const limite = tieneLimite
+    ? Math.max(0, Number(stock))
+    : Infinity;
+
+  const puedeAgregar = cantidad < limite;
 
   if (agotado || (tieneLimite && limite <= 0)) return null;
 
-  return (
-    <div className="space-y-2">
+  const agregar = () => {
+    const actual = leer()[id] || 0;
+
+    if (actual >= limite) return;
+
+    poner(id, actual + 1);
+  };
+
+  const disminuir = () => {
+    poner(id, (leer()[id] || 0) - 1);
+  };
+
+  if (cantidad === 0) {
+    return (
       <button
         type="button"
-        disabled={lleno}
-        onClick={() => {
-          const actual = leer()[id] || 0;
-          poner(
-            id,
-            tieneLimite
-              ? Math.min(actual + 1, limite)
-              : actual + 1
-          );
-        }}
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1E90FF] py-3.5 text-sm font-bold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
+        onClick={agregar}
+        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#087BFF] py-3.5 text-sm font-bold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 active:scale-[0.99]"
       >
         <FiShoppingBag size={17} />
-        {lleno ? "Stock máximo alcanzado" : "Añadir al carrito"}
+        Añadir al carrito
       </button>
+    );
+  }
 
-      {cantidad > 0 && (
-        <Link
-          href="/carrito"
-          className="block rounded-xl border border-blue-200 bg-blue-50 py-2.5 text-center text-xs font-bold text-blue-700 transition hover:bg-blue-100"
+  return (
+    <div
+      aria-label={`Cantidad en carrito: ${cantidad}`}
+      className="flex min-h-[46px] w-full items-center justify-between rounded-xl border border-blue-200 bg-blue-50 px-2"
+    >
+      <FiShoppingBag
+        size={17}
+        className="shrink-0 text-blue-700"
+      />
+
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          aria-label="Disminuir cantidad"
+          onClick={disminuir}
+          className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-blue-700 transition hover:bg-blue-100"
         >
-          Ver carrito · {cantidad}
-        </Link>
-      )}
+          <FiMinus size={15} />
+        </button>
+
+        <span className="min-w-5 text-center text-sm font-extrabold text-blue-900">
+          {cantidad}
+        </span>
+
+        <button
+          type="button"
+          aria-label="Aumentar cantidad"
+          disabled={!puedeAgregar}
+          onClick={agregar}
+          className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-blue-700 transition hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-30"
+        >
+          <FiPlus size={15} />
+        </button>
+      </div>
     </div>
   );
 }
+
 
 export function PedidoCarrito({ numero }) {
   const c = useCarrito();
