@@ -142,8 +142,8 @@ export default async function Home() {
                 </span>
               </h1>
 
-              <p className="mt-3 max-w-md text-sm leading-6 text-slate-300 sm:text-base sm:leading-7">
-                Portátiles, monitores y accesorios para trabajar, estudiar y crear.
+              <p className="mt-3 hidden max-w-md text-sm leading-6 text-slate-300 sm:block sm:text-base sm:leading-7">
+                Garantía, asesoría por WhatsApp y envíos. Equipos para trabajar, estudiar y crear.
               </p>
 
               <div className="mt-4 flex flex-wrap gap-3 sm:mt-6">
@@ -183,7 +183,7 @@ export default async function Home() {
                     src={imagen}
                     alt={destacada.name}
                     fetchPriority="high"
-                    className="block max-h-[24svh] w-full max-w-[500px] object-contain sm:max-h-[360px] lg:max-h-[420px]"
+                    className="block max-h-[36svh] w-full max-w-[520px] object-contain drop-shadow-[0_24px_40px_rgba(0,212,232,0.18)] sm:max-h-[400px] lg:max-h-[460px]"
                   />
                 </Link>
               ) : (
@@ -196,7 +196,7 @@ export default async function Home() {
               {/* PRECIO Y OFERTA */}
 
               {destacada && (
-                <div className="relative z-10 mt-2 w-full max-w-[390px] rounded-2xl border border-white/10 bg-white/5 px-4 py-2.5 backdrop-blur-md sm:px-5 sm:py-4">
+                <div className="relative z-10 -mt-3 w-full max-w-[390px] rounded-2xl border border-white/10 bg-white/5 px-4 py-2.5 backdrop-blur-md sm:px-5 sm:py-4">
 
                   <div className="flex items-center justify-between gap-4">
 
