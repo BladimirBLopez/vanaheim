@@ -182,6 +182,7 @@ export default function AdminPanel({ productos, categorias, config }) {
   const [seccion, setSeccion] = useState("productos");
   const [q, setQ] = useState("");
   const [menu, setMenu] = useState(null);
+  const [fStock, setFStock] = useState("todos");
   useEffect(() => {
     if (err) toast.error(err);
   }, [err]);
@@ -525,78 +526,112 @@ export default function AdminPanel({ productos, categorias, config }) {
             </button>
           </div>
 
-          {bajos.length > 0 && (
-            <div className="rounded-xl border border-red-800 bg-red-950/40 p-4">
-              <p className="font-bold text-red-300">
-                Atención: stock bajo ({bajos.length})
-              </p>
-              <ul className="mt-2 space-y-1 text-sm text-slate-300">
-                {bajos.map((p) => (
-                  <li key={p.id}>
-                    {p.name}:{" "}
-                    {p.stock <= 0
-                      ? "Agotado"
-                      : `Quedan ${p.stock} unidades`}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          <p className="text-xs text-slate-400">
-            {productos.length} producto(s) registrados.
-          </p>
-
-          <ul className="space-y-3">
-            {productos.filter((p) => !q.trim() || `${p.name} ${p.brand || ""} ${p.category || ""}`.toLowerCase().includes(q.trim().toLowerCase())).map((p) => (
-              <li
-                key={p.id}
-                className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/80 p-3 transition hover:border-cyan-500/40"
+          <div className="flex flex-wrap gap-2">
+            {[["todos", "Todos"], ["bajo", "Stock bajo"], ["agotado", "Agotados"]].map(([id, n]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={fStock === id}
+                onClick={() => setFStock(id)}
+                className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                  fStock === id
+                    ? "border-cyan-400 bg-cyan-400/10 text-cyan-400"
+                    : "border-slate-700 text-slate-400 hover:bg-slate-800"
+                }`}
               >
-                {fotos(p.img)[0] ? (
-                  <img
-                    src={fotos(p.img)[0]}
-                    alt={p.name}
-                    className="h-16 w-16 rounded-lg bg-slate-800 object-cover"
-                  />
-                ) : (
-                  <div className="h-16 w-16 rounded-lg bg-slate-800" />
-                )}
-
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold text-white">
-                    {p.name}
-                  </p>
-                  <p className="mt-1 text-xs text-slate-400">
-                    {precio(p.price)}
-                  </p>
-                  <p className={`mt-1 text-xs ${
-                    p.stock <= 3 ? "text-red-400" : "text-emerald-400"
-                  }`}>
-                    Existencias: {p.stock}
-                  </p>
-                </div>
-
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setEd(p)}
-                    className="rounded-lg border border-slate-700 px-3 py-2 text-xs font-bold text-slate-300 hover:bg-slate-800"
-                  >
-                    Editar
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => borrar(p)}
-                    className="rounded-lg border border-red-800 px-3 py-2 text-xs font-bold text-red-400 hover:bg-red-950"
-                  >
-                    Borrar
-                  </button>
-                </div>
-              </li>
+                {n}
+              </button>
             ))}
-          </ul>
+          </div>
+
+          {(() => {
+            const term = q.trim().toLowerCase();
+            const lista = productos.filter((p) => {
+              const okQ = !term || `${p.name} ${p.brand || ""} ${p.category || ""}`.toLowerCase().includes(term);
+              const s = Number(p.stock);
+              const okS = fStock === "todos" || (fStock === "agotado" ? s <= 0 : s > 0 && s <= 3);
+              return okQ && okS;
+            });
+
+            return (
+              <>
+                <p className="text-xs text-slate-400">
+                  {lista.length} de {productos.length} producto(s)
+                </p>
+
+                {lista.length === 0 ? (
+                  <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900/40 px-4 py-10 text-center">
+                    <p className="text-sm font-bold text-white">No hay productos para mostrar</p>
+                    <p className="mt-1 text-xs text-slate-400">Prueba con otro filtro o cambia la búsqueda.</p>
+                  </div>
+                ) : (
+                  <ul className="space-y-3">
+                    {lista.map((p) => {
+                      const s = Number(p.stock);
+                      const badge =
+                        s <= 0
+                          ? { t: "Agotado", c: "bg-red-500/15 text-red-400" }
+                          : s <= 3
+                          ? { t: `Stock bajo · ${s}`, c: "bg-amber-500/15 text-amber-400" }
+                          : { t: `En stock · ${s}`, c: "bg-emerald-500/15 text-emerald-400" };
+                      const rebaja = p.old_price && Number(p.old_price) > Number(p.price);
+                      return (
+                        <li
+                          key={p.id}
+                          className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 to-[#0A1B33] p-3 shadow-lg shadow-black/20 transition hover:border-cyan-500/40"
+                        >
+                          {fotos(p.img)[0] ? (
+                            <img
+                              src={fotos(p.img)[0]}
+                              alt={p.name}
+                              className="h-20 w-20 rounded-xl bg-slate-800 object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-slate-800 text-[10px] text-slate-500">
+                              Sin foto
+                            </div>
+                          )}
+
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-bold text-white">{p.name}</p>
+                            <p className="mt-0.5 truncate text-xs text-slate-500">
+                              {[p.brand, p.category].filter(Boolean).join(" · ") || "Sin categoría"}
+                            </p>
+                            <p className="mt-1 flex items-baseline gap-2">
+                              <span className="text-sm font-extrabold text-cyan-400">{precio(p.price)}</span>
+                              {rebaja && (
+                                <span className="text-xs text-slate-500 line-through">{precio(p.old_price)}</span>
+                              )}
+                            </p>
+                            <span className={`mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold ${badge.c}`}>
+                              {badge.t}
+                            </span>
+                          </div>
+
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setEd(p)}
+                              className="rounded-lg border border-slate-700 px-3 py-2 text-xs font-bold text-slate-300 hover:bg-slate-800"
+                            >
+                              Editar
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => borrar(p)}
+                              className="rounded-lg border border-red-800 px-3 py-2 text-xs font-bold text-red-400 hover:bg-red-950"
+                            >
+                              Borrar
+                            </button>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </>
+            );
+          })()}
         </section>
       )}
         <Toaster richColors theme="dark" position="top-right" />
