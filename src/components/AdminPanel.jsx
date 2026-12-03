@@ -1,6 +1,9 @@
 "use client";
 import { useState } from "react";
 import { precio, fotos } from "@/lib/format";
+import AdminVentas from "@/components/AdminVentas";
+import AdminPromociones from "@/components/AdminPromociones";
+import AdminInventario from "@/components/AdminInventario";
 
 const VACIO = {
   name: "", category: "", brand: "", ram: "", cpu: "", inches: "",
@@ -174,64 +177,224 @@ function DatosNegocio({ inicial }) {
 export default function AdminPanel({ productos, categorias, config }) {
   const [ed, setEd] = useState(null);
   const [err, setErr] = useState("");
-  const bajos = productos.filter((p) => p.stock <= 3).sort((a, b) => a.stock - b.stock);
+  const [seccion, setSeccion] = useState("productos");
+
+  const bajos = productos
+    .filter((p) => p.stock <= 3)
+    .sort((a, b) => a.stock - b.stock);
 
   async function borrar(p) {
     if (!confirm(`¿Borrar "${p.name}"?`)) return;
-    const r = await fetch(`/api/productos/${p.id}`, { method: "DELETE" });
+
+    const r = await fetch(`/api/productos/${p.id}`, {
+      method: "DELETE",
+    });
+
     if (r.ok) return location.reload();
+
     const j = await r.json().catch(() => ({}));
     setErr(j.error || "Error " + r.status);
   }
+
   async function salir() {
     await fetch("/api/admin/login", { method: "DELETE" });
     location.reload();
   }
 
-  if (ed) return <Form inicial={ed.id ? ed : null} categorias={categorias} cerrar={() => setEd(null)} />;
+  if (ed) {
+    return (
+      <div className="mx-auto max-w-3xl">
+        <Form
+          inicial={ed.id ? ed : null}
+          categorias={categorias}
+          cerrar={() => setEd(null)}
+        />
+      </div>
+    );
+  }
+
+  const secciones = [
+    { id: "productos", nombre: "Productos" },
+    { id: "inventario", nombre: "Inventario" },
+    { id: "ventas", nombre: "Ventas" },
+    { id: "promociones", nombre: "Promociones" },
+    { id: "configuracion", nombre: "Configuración" },
+  ];
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-3">
-        <h1 className="text-xl font-bold">Admin</h1>
-        <button onClick={salir} className="text-sm text-slate-400">Salir</button>
-      </div>
-      <DatosNegocio inicial={config} />
-      {bajos.length > 0 && (
-        <div className="rounded-xl border border-red-800 bg-red-950/40 p-3 mb-3 text-sm">
-          <p className="font-semibold text-red-300">Se están acabando ({bajos.length})</p>
-          <ul className="mt-1 text-slate-300">
-            {bajos.map((p) => (
-              <li key={p.id}>{p.name}: {p.stock <= 0 ? "agotado" : `quedan ${p.stock}`}</li>
-            ))}
-          </ul>
+    <div className="mx-auto max-w-7xl space-y-6">
+
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-widest text-blue-400">
+            VANAHEIM TECH
+          </p>
+          <h1 className="mt-1 text-2xl font-black text-white">
+            Administración
+          </h1>
+          <p className="mt-1 text-xs text-slate-400">
+            Gestión comercial y operativa de la tienda.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={salir}
+          className="rounded-xl border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-slate-800"
+        >
+          Cerrar sesión
+        </button>
+      </header>
+
+      <nav className="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+        {secciones.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            onClick={() => {
+              setSeccion(s.id);
+              setErr("");
+            }}
+            aria-pressed={seccion === s.id}
+            className={`rounded-xl px-4 py-2.5 text-sm font-bold transition ${
+              seccion === s.id
+                ? "bg-blue-600 text-white"
+                : "border border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white"
+            }`}
+          >
+            {s.nombre}
+            {s.id === "productos" && (
+              <span className="ml-2 text-xs opacity-75">
+                {productos.length}
+              </span>
+            )}
+          </button>
+        ))}
+      </nav>
+
+      {err && (
+        <p className="rounded-xl border border-red-800 bg-red-950/40 p-3 text-sm text-red-300">
+          {err}
+        </p>
+      )}
+
+      {seccion === "inventario" && (
+        <AdminInventario productos={productos} />
+      )}
+
+      {seccion === "ventas" && (
+        <AdminVentas productos={productos} />
+      )}
+
+      {seccion === "promociones" && (
+        <AdminPromociones
+          productos={productos}
+          categorias={categorias}
+        />
+      )}
+
+      {seccion === "configuracion" && (
+        <div className="max-w-2xl">
+          <DatosNegocio inicial={config} />
         </div>
       )}
-      <button onClick={() => setEd({})} className="w-full rounded-lg bg-sky-600 py-2 font-semibold mb-3">
-        + Nuevo producto
-      </button>
-      {err && <p className="text-sm text-red-400 mb-2">{err}</p>}
-      <p className="text-sm text-slate-400 mb-2">{productos.length} producto(s)</p>
-      <ul className="space-y-2">
-        {productos.map((p) => (
-          <li key={p.id} className="flex items-center gap-3 rounded-xl bg-slate-900 border border-slate-800 p-2">
-            {fotos(p.img)[0] ? (
-              <img src={fotos(p.img)[0]} alt="" className="h-14 w-14 object-cover rounded-lg bg-slate-800" />
-            ) : (
-              <div className="h-14 w-14 rounded-lg bg-slate-800" />
-            )}
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold truncate">{p.name}</p>
-              <p className="text-xs text-slate-400">
-                {precio(p.price)} ·{" "}
-                <span className={p.stock <= 3 ? "text-red-400" : ""}>stock {p.stock}</span>
+
+      {seccion === "productos" && (
+        <section className="space-y-4">
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-extrabold text-white">
+                Catálogo de productos
+              </h2>
+              <p className="mt-1 text-xs text-slate-400">
+                Administra los artículos disponibles en la tienda.
               </p>
             </div>
-            <button onClick={() => setEd(p)} className="text-xs px-2 py-1 rounded border border-slate-600">Editar</button>
-            <button onClick={() => borrar(p)} className="text-xs px-2 py-1 rounded border border-red-700 text-red-400">Borrar</button>
-          </li>
-        ))}
-      </ul>
+
+            <button
+              type="button"
+              onClick={() => setEd({})}
+              className="rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white hover:bg-blue-700"
+            >
+              + Nuevo producto
+            </button>
+          </div>
+
+          {bajos.length > 0 && (
+            <div className="rounded-xl border border-red-800 bg-red-950/40 p-4">
+              <p className="font-bold text-red-300">
+                Atención: stock bajo ({bajos.length})
+              </p>
+              <ul className="mt-2 space-y-1 text-sm text-slate-300">
+                {bajos.map((p) => (
+                  <li key={p.id}>
+                    {p.name}:{" "}
+                    {p.stock <= 0
+                      ? "Agotado"
+                      : `Quedan ${p.stock} unidades`}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <p className="text-xs text-slate-400">
+            {productos.length} producto(s) registrados.
+          </p>
+
+          <ul className="space-y-3">
+            {productos.map((p) => (
+              <li
+                key={p.id}
+                className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-900 p-3"
+              >
+                {fotos(p.img)[0] ? (
+                  <img
+                    src={fotos(p.img)[0]}
+                    alt={p.name}
+                    className="h-16 w-16 rounded-lg bg-slate-800 object-cover"
+                  />
+                ) : (
+                  <div className="h-16 w-16 rounded-lg bg-slate-800" />
+                )}
+
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold text-white">
+                    {p.name}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-400">
+                    {precio(p.price)}
+                  </p>
+                  <p className={`mt-1 text-xs ${
+                    p.stock <= 3 ? "text-red-400" : "text-emerald-400"
+                  }`}>
+                    Existencias: {p.stock}
+                  </p>
+                </div>
+
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setEd(p)}
+                    className="rounded-lg border border-slate-700 px-3 py-2 text-xs font-bold text-slate-300 hover:bg-slate-800"
+                  >
+                    Editar
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => borrar(p)}
+                    className="rounded-lg border border-red-800 px-3 py-2 text-xs font-bold text-red-400 hover:bg-red-950"
+                  >
+                    Borrar
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }
