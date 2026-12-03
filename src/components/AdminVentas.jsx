@@ -10,6 +10,41 @@ const input =
 const panel =
   "rounded-2xl border border-slate-800 bg-slate-900 p-4";
 
+const PENDING_SALE_KEY = "vh_admin_pending_sale_v1";
+
+function solicitudPendienteValida(s) {
+  if (!s || typeof s !== "object") return false;
+
+  if (
+    typeof s.request_id !== "string" ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s.request_id)
+  ) return false;
+
+  if (
+    !Array.isArray(s.items) ||
+    s.items.length < 1 ||
+    s.items.length > 50 ||
+    typeof s.customer_name !== "string" ||
+    typeof s.customer_phone !== "string"
+  ) return false;
+
+  const ids = new Set();
+
+  return s.items.every((item) => {
+    const id = Number(item?.product_id);
+    const q = Number(item?.quantity);
+
+    if (
+      !Number.isInteger(id) || id < 1 ||
+      !Number.isInteger(q) || q < 1 ||
+      ids.has(id)
+    ) return false;
+
+    ids.add(id);
+    return true;
+  });
+}
+
 const precioVenta = (producto) =>
   Number(producto?.effective_price ?? producto?.price ?? 0);
 
@@ -35,6 +70,7 @@ export default function AdminVentas({ productos = [] }) {
 
   const [guardando, setGuardando] = useState(false);
   const [solicitudPendiente, setSolicitudPendiente] = useState(false);
+  const [restaurandoSolicitud, setRestaurandoSolicitud] = useState(true);
 
   // Evita doble envío y conserva la clave para reintentos.
   const envioEnCurso = useRef(false);
@@ -42,9 +78,44 @@ export default function AdminVentas({ productos = [] }) {
   const [error, setError] = useState("");
   const [confirmacion, setConfirmacion] = useState(null);
 
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(PENDING_SALE_KEY);
+      if (!raw) return;
+
+      const guardada = JSON.parse(raw);
+
+      if (!solicitudPendienteValida(guardada)) {
+        localStorage.removeItem(PENDING_SALE_KEY);
+        return;
+      }
+
+      requestIdRef.current = guardada.request_id;
+
+      setCliente(guardada.customer_name);
+      setTelefono(guardada.customer_phone);
+      setItems(guardada.items.map((item) => ({
+        product_id: Number(item.product_id),
+        quantity: Number(item.quantity),
+      })));
+
+      setSolicitudPendiente(true);
+
+    } catch {
+      try {
+        localStorage.removeItem(PENDING_SALE_KEY);
+      } catch {}
+    } finally {
+      setRestaurandoSolicitud(false);
+    }
+  }, []);
+
   const [ventas, setVentas] = useState([]);
   const [cargandoHistorial, setCargandoHistorial] = useState(true);
   const [errorHistorial, setErrorHistorial] = useState("");
+
+  const bloqueado =
+    guardando || solicitudPendiente || restaurandoSolicitud;
 
   const disponibles = productos.filter(
     (p) => Number(p.stock) > 0
@@ -176,6 +247,8 @@ export default function AdminVentas({ productos = [] }) {
   async function registrar(e) {
     e.preventDefault();
 
+    if (restaurandoSolicitud) return;
+
     if (envioEnCurso.current) return;
 
     setError("");
@@ -192,12 +265,36 @@ export default function AdminVentas({ productos = [] }) {
       return;
     }
 
-    envioEnCurso.current = true;
-
     const requestId =
       requestIdRef.current || crypto.randomUUID();
 
     requestIdRef.current = requestId;
+
+    const solicitud = {
+      request_id: requestId,
+      customer_name: cliente.trim(),
+      customer_phone: telefono.trim(),
+      items: items.map(({ product_id, quantity }) => ({
+        product_id,
+        quantity,
+      })),
+    };
+
+    try {
+      localStorage.setItem(
+        PENDING_SALE_KEY,
+        JSON.stringify(solicitud)
+      );
+    } catch {
+      requestIdRef.current = null;
+      setError(
+        "No se pudo guardar la solicitud en este navegador. La venta no fue enviada."
+      );
+      return;
+    }
+
+    envioEnCurso.current = true;
+    setSolicitudPendiente(true);
     setGuardando(true);
 
     try {
@@ -206,21 +303,20 @@ export default function AdminVentas({ productos = [] }) {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          request_id: requestId,
-          customer_name: cliente.trim(),
-          customer_phone: telefono.trim(),
-          items,
-        }),
+        body: JSON.stringify(solicitud),
       });
 
       const data = await r.json().catch(() => ({}));
 
       if (!r.ok) {
         // Estos errores indican que la venta no fue creada.
-        if ([400, 401, 403, 409].includes(r.status)) {
+        if ([400, 409].includes(r.status)) {
           requestIdRef.current = null;
           setSolicitudPendiente(false);
+
+          try {
+            localStorage.removeItem(PENDING_SALE_KEY);
+          } catch {}
         }
 
         throw new Error(
@@ -233,6 +329,10 @@ export default function AdminVentas({ productos = [] }) {
           "No se recibió la confirmación de la venta. Reintenta sin modificar el pedido."
         );
       }
+
+      try {
+        localStorage.removeItem(PENDING_SALE_KEY);
+      } catch {}
 
       requestIdRef.current = null;
       setSolicitudPendiente(false);
@@ -312,7 +412,7 @@ export default function AdminVentas({ productos = [] }) {
             <input
               className={input + " mt-1"}
               value={cliente}
-              disabled={guardando || solicitudPendiente}
+              disabled={bloqueado}
               onChange={(e) => setCliente(e.target.value)}
               maxLength={120}
               placeholder="Nombre del cliente"
@@ -324,7 +424,7 @@ export default function AdminVentas({ productos = [] }) {
             <input
               className={input + " mt-1"}
               value={telefono}
-              disabled={guardando || solicitudPendiente}
+              disabled={bloqueado}
               onChange={(e) => setTelefono(e.target.value)}
               maxLength={30}
               inputMode="tel"
@@ -344,7 +444,7 @@ export default function AdminVentas({ productos = [] }) {
             <input
               className={input + " mt-1"}
               value={buscar}
-              disabled={guardando || solicitudPendiente}
+              disabled={bloqueado}
               onChange={(e) => {
                 setBuscar(e.target.value);
                 setProductoId("");
@@ -358,7 +458,7 @@ export default function AdminVentas({ productos = [] }) {
             <select
               className={input + " mt-1"}
               value={productoId}
-              disabled={guardando || solicitudPendiente}
+              disabled={bloqueado}
               onChange={(e) => setProductoId(e.target.value)}
             >
               <option value="">Seleccionar producto</option>
@@ -398,7 +498,7 @@ export default function AdminVentas({ productos = [] }) {
                 min="1"
                 max={seleccionado?.stock || 1}
                 value={cantidad}
-                disabled={guardando || solicitudPendiente}
+                disabled={bloqueado}
                 onChange={(e) => setCantidad(e.target.value)}
               />
             </label>
@@ -406,7 +506,7 @@ export default function AdminVentas({ productos = [] }) {
             <button
               type="button"
               onClick={agregarProducto}
-              disabled={!seleccionado || guardando || solicitudPendiente}
+              disabled={!seleccionado || bloqueado}
               className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-40"
             >
               + Agregar
@@ -442,7 +542,7 @@ export default function AdminVentas({ productos = [] }) {
                   <button
                     type="button"
                     onClick={() => cambiarCantidad(product_id, quantity - 1)}
-                    disabled={guardando || solicitudPendiente || quantity <= 1}
+                    disabled={bloqueado || quantity <= 1}
                     className="h-8 w-8 rounded-lg border border-slate-700 disabled:opacity-30"
                   >
                     −
@@ -455,7 +555,7 @@ export default function AdminVentas({ productos = [] }) {
                   <button
                     type="button"
                     onClick={() => cambiarCantidad(product_id, quantity + 1)}
-                    disabled={guardando || solicitudPendiente || quantity >= Number(producto.stock)}
+                    disabled={bloqueado || quantity >= Number(producto.stock)}
                     className="h-8 w-8 rounded-lg border border-slate-700 disabled:opacity-30"
                   >
                     +
@@ -464,7 +564,7 @@ export default function AdminVentas({ productos = [] }) {
                   <button
                     type="button"
                     onClick={() => quitarProducto(product_id)}
-                    disabled={guardando || solicitudPendiente}
+                    disabled={bloqueado}
                     className="ml-2 text-xs font-bold text-red-400"
                   >
                     Quitar
@@ -490,7 +590,7 @@ export default function AdminVentas({ productos = [] }) {
 
         <button
           type="submit"
-          disabled={guardando || items.length === 0}
+          disabled={guardando || restaurandoSolicitud || items.length === 0}
           className="w-full rounded-xl bg-emerald-600 py-3.5 text-sm font-extrabold text-white transition hover:bg-emerald-700 disabled:opacity-40"
         >
           {guardando ? "Registrando venta..." : solicitudPendiente ? "Reintentar la misma venta" : "Confirmar y registrar venta"}
